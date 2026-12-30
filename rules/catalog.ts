@@ -1,0 +1,44 @@
+// Rules about games, plans and prices. No React and no database here:
+// plain functions that receive data and return data, so they are easy to test and reuse.
+import type { Category, Game, Method, Plan, RentalType, Shop } from "./types";
+
+export const DEPOSIT = 20;
+export const HOME_DELIVERY_PRICE = 3.9;
+
+export const weeklyPrice = (weight: number) => (weight <= 2 ? 3.9 : weight <= 3 ? 5.9 : 7.9);
+
+export const weightLabel = (weight: number) => (weight <= 2 ? "light" : weight <= 3 ? "medium" : "heavy");
+
+export const fitsPlan = (plan: Plan | null, game: Game) => plan !== null && game.weight <= plan.maxWeight;
+
+/** The cheapest plan that includes the game. */
+export function minimumPlan(plans: Plan[], game: Game): Plan {
+  const sorted = [...plans].sort((a, b) => a.maxWeight - b.maxWeight);
+  return sorted.find((plan) => fitsPlan(plan, game)) ?? sorted[sorted.length - 1];
+}
+
+/** 1 for the smallest plan, 2 for the next one... It is drawn as filled hexagons. */
+export const planLevel = (plans: Plan[], plan: Plan) =>
+  1 + plans.filter((other) => other.maxWeight < plan.maxWeight).length;
+
+export const deliveryPrice = (type: RentalType, method: Method) =>
+  type === "single" && method === "home" ? HOME_DELIVERY_PRICE : 0;
+
+export const rentalTotal = (game: Game, type: RentalType, method: Method) =>
+  type === "plan" ? 0 : weeklyPrice(game.weight) + deliveryPrice(type, method);
+
+export const findGame = (shop: Shop, slug: string) => shop.games.find((game) => game.slug === slug);
+
+export type Filter = "all" | "plan" | Category;
+
+/** "Código" and "codigo" should find the same game. */
+const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
+
+export function searchGames(games: Game[], text: string, filter: Filter, plan: Plan | null) {
+  const wanted = normalize(text.trim());
+  return games.filter((game) => {
+    const matchesFilter = filter === "all" || (filter === "plan" ? fitsPlan(plan, game) : game.category === filter);
+    const matchesText = Object.values(game.name).some((name) => normalize(name).includes(wanted));
+    return matchesFilter && matchesText;
+  });
+}
