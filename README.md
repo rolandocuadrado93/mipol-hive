@@ -15,6 +15,17 @@ npm run lint
 npm run build
 ```
 
+### The database
+
+On an empty PostgreSQL database, run `db/01-schema.sql` and then `db/02-sample-data.sql`.
+Create a file called `.env.local` with the connection string. Git ignores it, so it never reaches GitHub:
+
+```
+DATABASE_URL=postgresql://...
+```
+
+Without it, the app shows the sample games in `data/sample`.
+
 ## How it is organized
 
 | Folder | What it holds | What it knows about |
@@ -29,7 +40,7 @@ npm run build
 Three ideas keep it easy to change:
 
 1. **The rules do not know about screens or the database.** They receive data and return data, so they can be tested on their own and reused by a server or a mobile app.
-2. **Screens ask `data/`, never the source.** `data/shop.ts` reads sample files today and will query Neon next, without touching the screens.
+2. **Screens ask `data/`, never the source.** `data/shop.ts` reads Neon, or the sample files if there is no database, and the screens do not notice.
 3. **`es.ts` must match `en.ts`.** If a text is missing in one language, TypeScript refuses to build.
 
 In each page folder, `page.tsx` runs on the server and `screen.tsx` in the browser.
@@ -39,7 +50,7 @@ Folders in parentheses, such as `(account)`, group pages and do not appear in th
 
 - [x] Every screen, on phone and desktop, in two languages
 - [x] Business rules with tests
-- [ ] Catalog from Neon (PostgreSQL)
+- [x] Catalog, plans and pickup points from Neon (PostgreSQL)
 - [ ] Accounts: email, Google and guest
 - [ ] Rentals, queue and returns saved on the server
 - [ ] Test payments with Stripe

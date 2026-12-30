@@ -1,8 +1,8 @@
 import { pageTitle } from "@/i18n/server";
-import { ProfileScreen } from "./screen";
+import { AddressesScreen } from "./screen";
 
-export const generateMetadata = pageTitle("profile");
+export const generateMetadata = pageTitle("addresses");
 
 export default function Page() {
-  return <ProfileScreen />;
+  return <AddressesScreen />;
 }

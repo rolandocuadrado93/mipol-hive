@@ -1,4 +1,4 @@
-// The same games as 02-sample-data.sql. They will come from Neon in the next stage.
+// The same games as db/02-sample-data.sql. Used when there is no database, and in the tests.
 import type { Game } from "@/rules/types";
 
 export const games: Game[] = [
@@ -11,7 +11,7 @@ export const games: Game[] = [
     },
     type: "base", baseGameSlug: null, category: "family",
     minPlayers: 2, maxPlayers: 4, minPlaytime: 30, maxPlaytime: 45, minAge: 8, weight: 1.8,
-    availableCopies: 3, isNew: false, cover: { initials: "Az", tone: "brand" },
+    availableCopies: 3, isNew: false,
   },
   {
     slug: "catan",
@@ -22,7 +22,7 @@ export const games: Game[] = [
     },
     type: "base", baseGameSlug: null, category: "family",
     minPlayers: 3, maxPlayers: 4, minPlaytime: 60, maxPlaytime: 120, minAge: 10, weight: 2.3,
-    availableCopies: 2, isNew: false, cover: { initials: "Ca", tone: "accent" },
+    availableCopies: 2, isNew: false,
   },
   {
     slug: "dixit",
@@ -33,7 +33,7 @@ export const games: Game[] = [
     },
     type: "base", baseGameSlug: null, category: "party",
     minPlayers: 3, maxPlayers: 8, minPlaytime: 30, maxPlaytime: 30, minAge: 8, weight: 1.2,
-    availableCopies: 4, isNew: false, cover: { initials: "Dx", tone: "ink" },
+    availableCopies: 4, isNew: false,
   },
   {
     slug: "wingspan",
@@ -44,7 +44,7 @@ export const games: Game[] = [
     },
     type: "base", baseGameSlug: null, category: "strategy",
     minPlayers: 1, maxPlayers: 5, minPlaytime: 40, maxPlaytime: 70, minAge: 10, weight: 2.5,
-    availableCopies: 1, isNew: true, cover: { initials: "Wi", tone: "brand" },
+    availableCopies: 1, isNew: false,
   },
   {
     slug: "codenames",
@@ -55,7 +55,7 @@ export const games: Game[] = [
     },
     type: "base", baseGameSlug: null, category: "party",
     minPlayers: 2, maxPlayers: 8, minPlaytime: 15, maxPlaytime: 15, minAge: 10, weight: 1.3,
-    availableCopies: 5, isNew: false, cover: { initials: "CN", tone: "accent" },
+    availableCopies: 5, isNew: false,
   },
   {
     slug: "terraforming-mars",
@@ -66,7 +66,7 @@ export const games: Game[] = [
     },
     type: "base", baseGameSlug: null, category: "strategy",
     minPlayers: 1, maxPlayers: 5, minPlaytime: 120, maxPlaytime: 120, minAge: 12, weight: 3.3,
-    availableCopies: 0, isNew: true, cover: { initials: "TM", tone: "ink" },
+    availableCopies: 0, isNew: true,
   },
   {
     slug: "gloomhaven",
@@ -77,7 +77,7 @@ export const games: Game[] = [
     },
     type: "base", baseGameSlug: null, category: "strategy",
     minPlayers: 1, maxPlayers: 4, minPlaytime: 60, maxPlaytime: 120, minAge: 14, weight: 3.9,
-    availableCopies: 1, isNew: false, cover: { initials: "Gh", tone: "ink" },
+    availableCopies: 1, isNew: true,
   },
   {
     slug: "carcassonne",
@@ -88,7 +88,7 @@ export const games: Game[] = [
     },
     type: "base", baseGameSlug: null, category: "family",
     minPlayers: 2, maxPlayers: 5, minPlaytime: 35, maxPlaytime: 35, minAge: 7, weight: 1.9,
-    availableCopies: 3, isNew: true, cover: { initials: "Cc", tone: "accent" },
+    availableCopies: 3, isNew: true,
   },
   {
     slug: "wingspan-european-expansion",
@@ -99,6 +99,6 @@ export const games: Game[] = [
     },
     type: "expansion", baseGameSlug: "wingspan", category: "strategy",
     minPlayers: 1, maxPlayers: 5, minPlaytime: 40, maxPlaytime: 70, minAge: 10, weight: 2.4,
-    availableCopies: 2, isNew: false, cover: { initials: "WE", tone: "accent" },
+    availableCopies: 2, isNew: false,
   },
 ];

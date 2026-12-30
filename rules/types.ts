@@ -19,14 +19,14 @@ export type Game = {
   category: Category;
   minPlayers: number;
   maxPlayers: number;
-  minPlaytime: number;
-  maxPlaytime: number;
-  minAge: number;
+  /** Null when we do not know it. */
+  minPlaytime: number | null;
+  maxPlaytime: number | null;
+  minAge: number | null;
   weight: number;
   /** Boxes on the shelf when the page was loaded. */
   availableCopies: number;
   isNew: boolean;
-  cover: { initials: string; tone: "brand" | "accent" | "ink" };
 };
 
 export type Plan = {

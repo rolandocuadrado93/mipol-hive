@@ -1,51 +1,34 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Hexagon, HoneycombPattern } from "@/components/hexagon";
-import { HoneyDrop } from "@/components/honey-drop";
-import { LanguageSwitch } from "@/components/language-switch";
+import { HoneycombPattern } from "@/components/hexagon";
 import { Logo } from "@/components/logo";
+import { BackLink } from "@/components/nav";
 import { useEnterAsGuest } from "@/components/use-guest";
 import { useI18n } from "@/i18n/provider";
 
-export function LandingScreen() {
+export function LoginScreen() {
   const { t } = useI18n();
-  const router = useRouter();
   const enterAsGuest = useEnterAsGuest();
   return (
-    <main className="landing">
-      <section className="hero">
-        <HoneycombPattern cell={64} map={["  s#", " a#o", "  a "]} style={{ position: "absolute", top: -40, right: -64 }} />
-        <HoneyDrop />
-        <div className="hero-content">
-          <LanguageSwitch />
-          <Logo large />
-          <p className="eyebrow">{t.tagline}</p>
-          <h1 className="title-l">{t.landing.title}</h1>
-          <p className="soft">{t.landing.intro}</p>
-          <div className="hero-buttons">
-            <Link className="button button-primary button-large" href="/catalog">{t.landing.browse}</Link>
-            <button type="button" className="button button-secondary" onClick={enterAsGuest}>{t.landing.guest}</button>
+    <main className="screen narrow auth">
+      <HoneycombPattern cell={64} map={["  s#", " a#o", "  a "]} style={{ position: "absolute", top: -40, right: -64 }} />
+      <BackLink href="/">{t.back}</BackLink>
+      <Logo large />
+      <h1 className="title-m">{t.login.title}</h1>
+      <p className="soft">{t.login.notYet}</p>
+      <button type="button" className="button button-primary button-large start" onClick={enterAsGuest}>{t.landing.guest}</button>
+      {/* This form is switched on when accounts are connected. Until then we do not ask for any password. */}
+      <form>
+        <fieldset className="group" disabled>
+          <label className="labeled"><span>{t.login.email}</span><input className="field" type="email" placeholder={t.login.emailPlaceholder} /></label>
+          <label className="labeled"><span>{t.login.password}</span><input className="field" type="password" placeholder={t.login.passwordPlaceholder} /></label>
+          <div className="buttons">
+            <button type="button" className="button button-secondary">{t.login.google}</button>
+            <button type="submit" className="button button-secondary">{t.login.submit}</button>
           </div>
-          <p className="note">{t.landing.hasAccount} <Link className="link underlined" href="/login">{t.landing.login}</Link></p>
-        </div>
-      </section>
-      <section className="steps">
-        <h2 className="title-m">{t.landing.howItWorks}</h2>
-        <ol>
-          {t.landing.steps.map((step, i) => (
-            <li key={step.title}>
-              <Hexagon size={56} tone="white"><span className="initials step-number" aria-hidden="true">{i + 1}</span></Hexagon>
-              <div><h3 className="title-s">{step.title}</h3><p>{step.text}</p></div>
-            </li>
-          ))}
-        </ol>
-      </section>
-      <section className="closing">
-        <h2 className="title-m">{t.landing.closing}</h2>
-        <button type="button" className="button button-primary" onClick={() => router.push("/register")}>{t.landing.createAccount}</button>
-        <p className="note">{t.portfolioNote}</p>
-      </section>
+        </fieldset>
+      </form>
+      <p className="note">{t.login.firstTime} <Link className="link underlined" href="/register">{t.login.create}</Link></p>
     </main>
   );
 }

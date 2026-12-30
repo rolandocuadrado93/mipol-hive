@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { updateAccount } from "@/data/demo-account";
 import { useI18n } from "@/i18n/provider";
+import { pickupPointOf } from "@/rules/account";
 import { deliveryPrice } from "@/rules/catalog";
 import type { Account, Method, RentalType } from "@/rules/types";
 import { Option } from "./option";
@@ -18,7 +19,7 @@ export function PickupPointOptions({ title }: { title: string }) {
       <legend className="eyebrow">{title}</legend>
       {shop.pickupPoints.map((point) => (
         <Option key={point.id} group="point" title={pick(point.name)} note={pick(point.openingHours)}
-          checked={account.pickupPointId === point.id}
+          checked={pickupPointOf(account, shop) === point}
           onChoose={() => updateAccount((current) => ({ ...current, pickupPointId: point.id }))} />
       ))}
     </fieldset>
@@ -57,7 +58,7 @@ export function DeliveryPicker({ type }: { type: RentalType }) {
   const [isEditing, setIsEditing] = useState(false);
   const method = account.deliveryMethod;
   const asksWhere = isEditing || !account.hasDeliveryDetails;
-  const point = shop.pickupPoints.find((one) => one.id === account.pickupPointId);
+  const point = pickupPointOf(account, shop);
   const address = [account.address.street, account.address.city].filter(Boolean).join(", ");
   const homePrice = deliveryPrice(type, "home");
 

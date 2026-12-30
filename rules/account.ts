@@ -1,7 +1,7 @@
 // Rules about what a person has and can do.
 // Every action receives the account and returns a new one; it never changes the original.
 import { findGame, fitsPlan } from "./catalog";
-import type { Account, Alert, AlertType, Game, Method, Plan, PlanId, RentalType, Shop } from "./types";
+import type { Account, Alert, AlertType, Game, Method, PickupPoint, Plan, PlanId, RentalType, Shop } from "./types";
 
 // ---------- Dates ----------
 
@@ -22,6 +22,10 @@ export function addMonth(date: string) {
 
 export const currentPlan = (account: Account, shop: Shop): Plan | null =>
   shop.plans.find((plan) => plan.id === account.planId) ?? null;
+
+/** The chosen point, or the first one if that point no longer exists. */
+export const pickupPointOf = (account: Account, shop: Shop): PickupPoint | undefined =>
+  shop.pickupPoints.find((point) => point.id === account.pickupPointId) ?? shop.pickupPoints[0];
 
 export const isAtHome = (account: Account, slug: string) => account.rentals.some((rental) => rental.slug === slug);
 

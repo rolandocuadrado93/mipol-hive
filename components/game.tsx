@@ -15,7 +15,9 @@ export function useGameTexts() {
   const { t, pick } = useI18n();
   const { shop } = useShop();
   const players = (game: Game) => range(game.minPlayers, game.maxPlayers);
-  const playtime = (game: Game) => `${range(game.minPlaytime, game.maxPlaytime)}′`;
+  /** Empty when we do not know it. */
+  const playtime = (game: Game) =>
+    game.minPlaytime === null || game.maxPlaytime === null ? "" : `${range(game.minPlaytime, game.maxPlaytime)}′`;
   return {
     players,
     playtime,
@@ -27,11 +29,19 @@ export function useGameTexts() {
   };
 }
 
-/** Temporary cover: a hexagon with initials, until the BoardGameGeek images arrive. */
+const COVER_TONE = { family: "brand", strategy: "ink", party: "accent" } as const;
+
+/** "Terraforming Mars" gives "TM"; "Azul" gives "Az". */
+function initialsOf(name: string) {
+  const words = name.split(/\s+/);
+  return words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2);
+}
+
+/** Temporary cover: initials on the color of the category, until the BoardGameGeek images arrive. */
 export function Cover({ game, size }: { game: Game; size: number }) {
   return (
-    <Hexagon size={size} tone={game.cover.tone}>
-      <span className="initials" style={{ fontSize: Math.round(size * 0.33) }} aria-hidden="true">{game.cover.initials}</span>
+    <Hexagon size={size} tone={COVER_TONE[game.category]}>
+      <span className="initials" style={{ fontSize: Math.round(size * 0.33) }} aria-hidden="true">{initialsOf(game.name.en)}</span>
     </Hexagon>
   );
 }

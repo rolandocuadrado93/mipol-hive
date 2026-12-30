@@ -1,84 +1,22 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { BellLink } from "@/components/alerts";
-import { PlanLevel } from "@/components/game";
-import { Hexagon } from "@/components/hexagon";
-import { Icon } from "@/components/icon";
-import { LanguageSwitch } from "@/components/language-switch";
-import { useShop } from "@/components/shop-provider";
-import { today, updateAccount } from "@/data/demo-account";
-import { visitor } from "@/data/sample/accounts";
+import { AddressFields, PickupPointOptions } from "@/components/delivery-picker";
+import { BackLink } from "@/components/nav";
+import { updateAccount } from "@/data/demo-account";
 import { useI18n } from "@/i18n/provider";
-import { changePlan, gamesOverLimit } from "@/rules/account";
-import type { Plan } from "@/rules/types";
 
-function PlanButton({ plan }: { plan: Plan | null }) {
-  const { t, pick, format } = useI18n();
-  const { shop, account } = useShop();
-  const router = useRouter();
-  const isCurrent = account.planId === (plan?.id ?? null);
-  const over = gamesOverLimit(account, plan);
-  const name = plan ? pick(plan.name) : t.plan.none;
-
-  function choose() {
-    if (plan && !account.planId) router.push(`/welcome/payment?plan=${plan.id}`);
-    else updateAccount((current) => changePlan(current, shop, plan?.id ?? null, today()));
-  }
-
+export function AddressesScreen() {
+  const { t } = useI18n();
   return (
-    <button type="button" className="option" aria-pressed={isCurrent} disabled={over > 0 || isCurrent} data-current={isCurrent} onClick={choose}>
-      <PlanLevel plan={plan} />
-      <span className="row-text">
-        <span className="strong">{isCurrent && plan ? t.profile.current(name) : name}</span>
-        <span className="note">{over > 0 ? t.profile.returnFirst(over) : plan ? t.plan.summary[plan.id] : t.plan.noneSummary}</span>
-      </span>
-      <span className="strong price">{format.money(plan?.price ?? 0)}<span className="note">{t.perMonth}</span></span>
-    </button>
-  );
-}
-
-export function ProfileScreen() {
-  const { t, pick, format } = useI18n();
-  const { shop, account, plan } = useShop();
-  const router = useRouter();
-  const name = account.name || t.profile.guest;
-  const initials = name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
-
-  function logOut() {
-    updateAccount(() => visitor);
-    router.push("/");
-  }
-
-  return (
-    <main className="screen medium">
-      <div className="row">
-        <Hexagon size={72}><span className="initials" style={{ fontSize: 26 }} aria-hidden="true">{initials}</span></Hexagon>
-        <div className="row-text"><h1 className="title-s">{name}</h1><p className="note">{account.email || t.profile.guestNote}</p></div>
-        <div className="phone-only"><BellLink /></div>
+    <main className="screen narrow">
+      <BackLink href="/profile">{t.profile.account}</BackLink>
+      <h1 className="title-m">{t.addresses.title}</h1>
+      <PickupPointOptions title={t.addresses.point} />
+      <AddressFields title={t.addresses.home} />
+      <p className="note">{t.addresses.note}</p>
+      <div className="actions">
+        <Link className="button button-primary button-large" href="/profile" onClick={() => updateAccount((current) => ({ ...current, hasDeliveryDetails: true }))}>{t.save}</Link>
       </div>
-      <section className="group">
-        <h2 className="eyebrow">{t.profile.yourPlan}</h2>
-        <p className="note bold">
-          {!plan ? t.profile.none : account.isPaused ? t.profile.paused : t.profile.renews(pick(plan.name), format.dayAndMonth(account.renewsOn ?? today()))}
-        </p>
-        {shop.plans.map((one) => <PlanButton key={one.id} plan={one} />)}
-        <PlanButton plan={null} />
-        {plan && (
-          <button type="button" className="button button-secondary" onClick={() => updateAccount((current) => ({ ...current, isPaused: !current.isPaused }))}>
-            {account.isPaused ? t.profile.resume : t.profile.pause}
-          </button>
-        )}
-      </section>
-      <section>
-        <h2 className="eyebrow">{t.profile.account}</h2>
-        <ul className="list">
-          <li><Link className="list-row row-between" href="/profile/addresses">{t.profile.addresses}<Icon name="chevron" size={20} /></Link></li>
-          <li className="list-row row-between">{t.language}<LanguageSwitch /></li>
-          <li><Link className="list-row link" href="/store/returns">{t.profile.store}</Link></li>
-          <li><button type="button" className="list-row link" onClick={logOut}>{t.profile.logout}</button></li>
-        </ul>
-      </section>
     </main>
   );
 }

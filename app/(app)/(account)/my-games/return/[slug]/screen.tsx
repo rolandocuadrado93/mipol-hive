@@ -8,7 +8,7 @@ import { useShop } from "@/components/shop-provider";
 import { NotFoundScreen } from "@/components/state-screens";
 import { updateAccount } from "@/data/demo-account";
 import { useI18n } from "@/i18n/provider";
-import { requestReturn } from "@/rules/account";
+import { pickupPointOf, requestReturn } from "@/rules/account";
 import { deliveryPrice } from "@/rules/catalog";
 import type { Game, Method } from "@/rules/types";
 
@@ -18,7 +18,7 @@ export function ReturnScreen({ game }: { game: Game }) {
   const router = useRouter();
   const [method, setMethod] = useState<Method>("pickup_point");
   const rental = account.rentals.find((one) => one.slug === game.slug);
-  const point = shop.pickupPoints.find((one) => one.id === account.pickupPointId);
+  const point = pickupPointOf(account, shop);
   if (!rental) return <NotFoundScreen />;
   const pickupPrice = deliveryPrice(rental.type, "home");
 

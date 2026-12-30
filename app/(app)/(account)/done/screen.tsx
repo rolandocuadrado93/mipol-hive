@@ -4,13 +4,14 @@ import { useGameTexts } from "@/components/game";
 import { HoneycombPattern, Sticker } from "@/components/hexagon";
 import { useShop } from "@/components/shop-provider";
 import { useI18n } from "@/i18n/provider";
+import { pickupPointOf } from "@/rules/account";
 
 export function DoneScreen() {
   const { t, pick, format } = useI18n();
   const { shop, account } = useShop();
   const { name } = useGameTexts();
   const order = account.lastOrder;
-  const point = shop.pickupPoints.find((one) => one.id === account.pickupPointId);
+  const point = pickupPointOf(account, shop);
 
   const title = !order ? t.done.sticker
     : order.slugs.length > 1 ? t.done.onTheWay(order.slugs.length)

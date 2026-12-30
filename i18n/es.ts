@@ -148,7 +148,7 @@ export const es: Dictionary = {
     weight: { light: "Ligero", medium: "Medio", heavy: "Pesado" },
     weightTag: (label, weight) => `${label} · peso ${weight}`,
     players: "Jugadores", playtime: "Partida", age: "Edad",
-    meta: (players, time) => `${players} jugadores · ${time}`,
+    meta: (players, time) => (time ? `${players} jugadores · ${time}` : `${players} jugadores`),
     minimumPlan: "Plan mínimo:",
     inYourPlan: "En tu plan",
     from: (plan) => `Desde ${plan}`,

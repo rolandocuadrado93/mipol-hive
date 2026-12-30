@@ -147,7 +147,7 @@ export const en = {
     weight: { light: "Light", medium: "Medium", heavy: "Heavy" },
     weightTag: (label: string, weight: string) => `${label} · weight ${weight}`,
     players: "Players", playtime: "Playtime", age: "Age",
-    meta: (players: string, time: string) => `${players} players · ${time}`,
+    meta: (players: string, time: string) => (time ? `${players} players · ${time}` : `${players} players`),
     minimumPlan: "Minimum plan:",
     inYourPlan: "In your plan",
     from: (plan: string) => `From ${plan}`,

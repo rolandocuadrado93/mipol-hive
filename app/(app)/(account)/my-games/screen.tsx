@@ -1,109 +1,49 @@
 "use client";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { PinnedAlerts } from "@/components/alerts";
-import { Cover, Tag, useGameTexts } from "@/components/game";
-import { SectionHeader } from "@/components/nav";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { GameRow } from "@/components/game";
+import { BackLink } from "@/components/nav";
+import { Option } from "@/components/option";
 import { useShop } from "@/components/shop-provider";
+import { NotFoundScreen } from "@/components/state-screens";
 import { updateAccount } from "@/data/demo-account";
 import { useI18n } from "@/i18n/provider";
-import { extendRental, requestReturn } from "@/rules/account";
-import { findGame } from "@/rules/catalog";
-import type { Rental } from "@/rules/types";
-import { Queue } from "./queue";
+import { pickupPointOf, requestReturn } from "@/rules/account";
+import { deliveryPrice } from "@/rules/catalog";
+import type { Game, Method } from "@/rules/types";
 
-const TABS = ["home", "queue", "history"] as const;
-
-function RentalCard({ rental }: { rental: Rental }) {
+export function ReturnScreen({ game }: { game: Game }) {
   const { t, pick, format } = useI18n();
   const { shop, account } = useShop();
   const router = useRouter();
-  const game = findGame(shop, rental.slug);
-  const point = shop.pickupPoints.find((one) => one.id === account.pickupPointId);
-  if (!game) return null;
-  const isReturning = rental.returnMethod !== null;
+  const [method, setMethod] = useState<Method>("pickup_point");
+  const rental = account.rentals.find((one) => one.slug === game.slug);
+  const point = pickupPointOf(account, shop);
+  if (!rental) return <NotFoundScreen />;
+  const pickupPrice = deliveryPrice(rental.type, "home");
 
-  return (
-    <li className="card rental">
-      <div className="row">
-        <Cover game={game} size={64} />
-        <div className="row-text">
-          <span className="strong">{pick(game.name)}</span>
-          <Tag tone={rental.type === "plan" ? "soft" : "outline"}>{rental.type === "plan" ? t.game.withYourPlan : t.game.single}</Tag>
-        </div>
-      </div>
-      <p className="note bold">{isReturning ? t.myGames.returning : rental.dueOn ? t.myGames.returnBy(format.dayAndMonth(rental.dueOn)) : t.myGames.noDate}</p>
-      {isReturning && (
-        <p className="note">
-          {rental.returnMethod === "home" ? t.myGames.pickupAtHome : point && t.myGames.dropOff(pick(point.name))}{" "}
-          {rental.type === "plan" ? t.myGames.slotAfterCheck : t.myGames.depositAfterCheck}
-        </p>
-      )}
-      <div className="buttons">
-        {isReturning
-          ? <button type="button" className="button button-secondary" onClick={() => updateAccount((current) => requestReturn(current, rental.slug, null))}>{t.myGames.cancelReturn}</button>
-          : <button type="button" className="button button-secondary" onClick={() => router.push(`/my-games/return/${rental.slug}`)}>{t.myGames.return}</button>}
-        {rental.type === "single" && !rental.extended && !isReturning && (
-          <button type="button" className="button button-secondary" onClick={() => updateAccount((current) => extendRental(current, rental.slug))}>{t.myGames.extend}</button>
-        )}
-      </div>
-    </li>
-  );
-}
-
-function AtHome() {
-  const { t } = useI18n();
-  const { account } = useShop();
-  if (account.rentals.length === 0) {
-    return <div className="empty"><p>{t.myGames.empty}</p><Link className="button button-primary" href="/catalog">{t.myGames.goToCatalog}</Link></div>;
+  function request() {
+    updateAccount((current) => requestReturn(current, game.slug, method));
+    router.push("/my-games");
   }
-  return (
-    <>
-      <p className="note">{t.home.gamesAtHome(account.rentals.length)}</p>
-      <ul className="rentals">{account.rentals.map((rental) => <RentalCard key={rental.slug} rental={rental} />)}</ul>
-    </>
-  );
-}
 
-function History() {
-  const { t, format } = useI18n();
-  const { shop, account } = useShop();
-  const { name } = useGameTexts();
-  if (account.history.length === 0) return <p className="empty">{t.myGames.historyEmpty}</p>;
   return (
-    <ul className="list">
-      {account.history.map(({ slug, returnedOn }, i) => {
-        const game = findGame(shop, slug);
-        return game && (
-          <li key={`${slug}-${i}`} className="list-row">
-            <Cover game={game} size={48} />
-            <span className="row-text"><span className="strong">{name(slug)}</span><span className="note">{format.monthAndYear(returnedOn)}</span></span>
-            <Link className="link note" href={`/games/${slug}`}>{t.myGames.rentAgain}</Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-export function MyGamesScreen() {
-  const { t } = useI18n();
-  const router = useRouter();
-  // The open tab lives in the address (?tab=queue), so other pages can link straight to it.
-  const wanted = useSearchParams().get("tab");
-  const tab = TABS.find((one) => one === wanted) ?? "home";
-  return (
-    <main className="screen medium">
-      <SectionHeader title={t.myGames.title} />
-      <PinnedAlerts />
-      <div className="tabs" role="group" aria-label={t.myGames.sections}>
-        {TABS.map((one) => (
-          <button key={one} type="button" aria-pressed={tab === one} onClick={() => router.replace(`/my-games?tab=${one}`, { scroll: false })}>{t.myGames.tabs[one]}</button>
-        ))}
-      </div>
-      {tab === "home" && <AtHome />}
-      {tab === "queue" && <Queue />}
-      {tab === "history" && <History />}
+    <main className="screen narrow">
+      <BackLink href="/my-games">{t.myGames.title}</BackLink>
+      <h1 className="title-m">{t.return.title}</h1>
+      <div className="card"><GameRow game={game} note={rental.type === "plan" ? t.game.withYourPlan : t.game.single} /></div>
+      <fieldset className="group">
+        <legend className="eyebrow">{t.return.heading}</legend>
+        <Option group="return" title={t.delivery.pickupPoint} note={point && t.return.anyTime(pick(point.name))} price={t.free}
+          checked={method === "pickup_point"} onChoose={() => setMethod("pickup_point")} />
+        <Option group="return" title={t.return.homePickup} note={t.return.homePickupNote} price={pickupPrice ? format.money(pickupPrice) : t.included}
+          checked={method === "home"} onChoose={() => setMethod("home")} />
+      </fieldset>
+      <section>
+        <h2 className="eyebrow">{t.return.next}</h2>
+        <p>{rental.type === "plan" ? t.return.nextPlan : t.return.nextSingle}</p>
+      </section>
+      <div className="actions"><button type="button" className="button button-primary button-large" onClick={request}>{t.return.request}</button></div>
     </main>
   );
 }

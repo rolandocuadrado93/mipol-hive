@@ -16,7 +16,7 @@ export const visitor: Account = {
   alerts: [],
   pushId: null,
   deliveryMethod: "pickup_point",
-  pickupPointId: "downtown",
+  pickupPointId: "1",
   address: { street: "", postalCode: "", city: "" },
   hasDeliveryDetails: false,
   copyChanges: {},

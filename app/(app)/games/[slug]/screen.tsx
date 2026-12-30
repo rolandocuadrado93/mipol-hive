@@ -87,8 +87,8 @@ export function GameScreen({ game }: { game: Game }) {
         )}
         <dl className="facts">
           <div><dt className="note">{t.game.players}</dt><dd className="strong">{texts.players(game)}</dd></div>
-          <div><dt className="note">{t.game.playtime}</dt><dd className="strong">{texts.playtime(game)}</dd></div>
-          <div><dt className="note">{t.game.age}</dt><dd className="strong">{game.minAge}+</dd></div>
+          <div><dt className="note">{t.game.playtime}</dt><dd className="strong">{texts.playtime(game) || "–"}</dd></div>
+          <div><dt className="note">{t.game.age}</dt><dd className="strong">{game.minAge === null ? "–" : `${game.minAge}+`}</dd></div>
         </dl>
         <p>{pick(game.description)}</p>
         <div className="card">
