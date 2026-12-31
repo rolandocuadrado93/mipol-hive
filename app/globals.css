@@ -307,7 +307,7 @@ textarea.field { height: 76px; padding: 10px 16px; resize: none; }
 .steps h2, .steps ol, .closing > :not(.wave) { position: relative; }
 .steps li p { text-wrap: balance; }
 .closing { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: -1px; padding: 92px 24px 48px; background: var(--honey-deep); text-align: center; }
-.closing .note { color: var(--ink); }
+.closing .note, .closing .link { color: var(--ink); }
 .wave { position: absolute; top: 0; left: 0; width: 100%; height: 60px; fill: var(--honey); }
 .button-dark { background: var(--ink); color: var(--bg); }
 .button-dark:hover { background: #44301d; }

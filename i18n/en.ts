@@ -14,12 +14,43 @@ export const en = {
   portfolioNote: "This is a portfolio project: nothing is really rented or charged.",
 
   titles: {
+    privacy: "Privacy",
     login: "Log in", register: "Create account", home: "Home", catalog: "Catalog", myGames: "My games",
     profile: "Profile", alerts: "Alerts", addresses: "Addresses", plan: "Choose a plan", payment: "Payment",
     firstGames: "First games", delivery: "Delivery", return: "Return", store: "Store dashboard", done: "Done", rent: "Rent",
   },
 
   nav: { label: "Sections", home: "Home", catalog: "Catalog", myGames: "My games", profile: "Profile" },
+
+  privacy: {
+    title: "Privacy",
+    updated: "Last updated: December 30, 2026",
+    intro: "MIPOL HIVE is a personal portfolio project by Rolando Cuadrado. It is not a real shop. This page explains what it saves about you.",
+    sections: [
+      { title: "What we save", items: [
+        "Your name and email, when you create an account.",
+        "If you use a password, only a hash of it: a result that lets us check it, but not read it.",
+        "If you log in with Google, what Google shares with us: your name, your email, your photo and an identifier. We cannot see anything else in your Google account.",
+        "For each open session, the IP address and the type of browser. We also count login attempts by IP address, to stop abuse.",
+      ] },
+      { title: "What we use it for", items: [
+        "Only to let you log in and to show you your account. There are no ads or analytics, and we do not sell your data.",
+      ] },
+      { title: "Where it is kept", items: [
+        "The accounts are in a Neon database and the website runs on Vercel. Both companies process the data so that the site can work.",
+        "Your plan, your games and your addresses are saved in your own browser.",
+      ] },
+      { title: "Cookies", items: [
+        "We use one to keep you logged in and another to remember your language. During a Google login there are a few more, which last minutes.",
+      ] },
+      { title: "How to delete it", items: [
+        "In Profile, press “Delete my account”. Your name, your email and your sessions are deleted at once.",
+        "Guest accounts are deleted when you press “Leave the demo”.",
+      ] },
+    ],
+    contactTitle: "Questions",
+    contact: "Write to the author on GitHub",
+  },
 
   landing: {
     title: "Play more, buy less",

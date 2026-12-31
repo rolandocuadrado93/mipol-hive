@@ -29,6 +29,7 @@ function createAuth(pool: NonNullable<typeof database>) {
     account: {
       // Emails are not verified yet, so someone could register with yours. Never join that account to your Google one.
       accountLinking: { enabled: false },
+      encryptOAuthTokens: true, // what Google gives us is stored encrypted
     },
     user: { deleteUser: { enabled: true } },
     session: { freshAge: 0 }, // deleting the account does not ask to log in again

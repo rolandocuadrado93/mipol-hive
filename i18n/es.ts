@@ -15,12 +15,43 @@ export const es: Dictionary = {
   portfolioNote: "Esto es un proyecto de portafolio: no se alquila ni se cobra nada de verdad.",
 
   titles: {
+    privacy: "Privacidad",
     login: "Entrar", register: "Crear cuenta", home: "Inicio", catalog: "Catálogo", myGames: "Mis juegos",
     profile: "Perfil", alerts: "Avisos", addresses: "Direcciones", plan: "Elegir plan", payment: "Pago",
     firstGames: "Primeros juegos", delivery: "Envío", return: "Devolver", store: "Panel de gestión", done: "Hecho", rent: "Alquilar",
   },
 
   nav: { label: "Secciones", home: "Inicio", catalog: "Catálogo", myGames: "Mis juegos", profile: "Perfil" },
+
+  privacy: {
+    title: "Privacidad",
+    updated: "Última actualización: 30 de diciembre de 2026",
+    intro: "MIPOL HIVE es un proyecto personal de portafolio de Rolando Cuadrado. No es una tienda de verdad. Esta página explica qué guarda sobre ti.",
+    sections: [
+      { title: "Qué guardamos", items: [
+        "Tu nombre y tu email, cuando creas una cuenta.",
+        "Si usas contraseña, solo un hash: un resultado que sirve para comprobarla, pero no para leerla.",
+        "Si entras con Google, lo que Google comparte con nosotros: tu nombre, tu email, tu foto y un identificador. No podemos ver nada más de tu cuenta de Google.",
+        "De cada sesión abierta, la dirección IP y el tipo de navegador. También contamos los intentos de entrar por dirección IP, para evitar abusos.",
+      ] },
+      { title: "Para qué lo usamos", items: [
+        "Solo para que puedas entrar y ver tu cuenta. No hay publicidad ni analítica, y no vendemos tus datos.",
+      ] },
+      { title: "Dónde está", items: [
+        "Las cuentas están en una base de datos de Neon y la web funciona en Vercel. Las dos empresas tratan los datos para que la web funcione.",
+        "Tu plan, tus juegos y tus direcciones se guardan en tu propio navegador.",
+      ] },
+      { title: "Cookies", items: [
+        "Usamos una para mantener tu sesión abierta y otra para recordar tu idioma. Al entrar con Google hay alguna más, que dura unos minutos.",
+      ] },
+      { title: "Cómo borrarlo", items: [
+        "En Perfil, pulsa «Borrar mi cuenta». Tu nombre, tu email y tus sesiones se borran al momento.",
+        "Las cuentas de invitado se borran cuando pulsas «Salir de la demo».",
+      ] },
+    ],
+    contactTitle: "Preguntas",
+    contact: "Escribe al autor en GitHub",
+  },
 
   landing: {
     title: "Juega más, compra menos",

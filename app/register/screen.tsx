@@ -40,6 +40,7 @@ export function RegisterScreen({ hasGoogle }: { hasGoogle: boolean }) {
         <label className="labeled"><span>{t.login.email}</span><input className="field" name="email" type="email" required autoComplete="email" placeholder={t.login.emailPlaceholder} /></label>
         <label className="labeled"><span>{t.login.password}</span><input className="field" name="password" type="password" required minLength={8} maxLength={128} autoComplete="new-password" placeholder={t.register.passwordHint} /></label>
         <p className="note">{t.register.demoNote}</p>
+        <Link className="link note underlined start" href="/privacy">{t.privacy.title}</Link>
         <ProblemMessage problem={problem} />
         <button type="submit" className="button button-primary button-large" disabled={isBusy}>{t.landing.createAccount}</button>
       </form>

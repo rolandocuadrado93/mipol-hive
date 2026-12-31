@@ -49,6 +49,7 @@ export function LandingScreen() {
         <h2 className="title-m">{t.landing.closing}</h2>
         <button type="button" className="button button-dark" onClick={() => router.push("/register")}>{t.landing.createAccount}</button>
         <p className="note">{t.portfolioNote}</p>
+        <Link className="link note underlined" href="/privacy">{t.privacy.title}</Link>
       </section>
     </main>
   );
