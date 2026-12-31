@@ -6,13 +6,12 @@ import { HoneyDrop } from "@/components/honey-drop";
 import { HoneycombSides } from "@/components/honeycomb-sides";
 import { LanguageSwitch } from "@/components/language-switch";
 import { Logo } from "@/components/logo";
-import { useEnterAsGuest } from "@/components/use-guest";
+import { GuestButton } from "@/components/sign-in";
 import { useI18n } from "@/i18n/provider";
 
 export function LandingScreen() {
   const { t } = useI18n();
   const router = useRouter();
-  const enterAsGuest = useEnterAsGuest();
   return (
     <main className="landing">
       <section className="hero">
@@ -27,7 +26,7 @@ export function LandingScreen() {
           <p className="soft">{t.landing.intro}</p>
           <div className="hero-buttons">
             <Link className="button button-primary button-large" href="/catalog">{t.landing.browse}</Link>
-            <button type="button" className="button button-secondary" onClick={enterAsGuest}>{t.landing.guest}</button>
+            <GuestButton className="button button-secondary" />
           </div>
           <p className="note">{t.landing.hasAccount} <Link className="link underlined" href="/login">{t.landing.login}</Link></p>
         </div>

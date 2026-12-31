@@ -17,14 +17,19 @@ npm run build
 
 ### The database
 
-On an empty PostgreSQL database, run `db/01-schema.sql` and then `db/02-sample-data.sql`.
-Create a file called `.env.local` with the connection string. Git ignores it, so it never reaches GitHub:
+On an empty PostgreSQL database, run the files in `db/` in order: `01`, `02` and `03`.
+Create a file called `.env.local` with the settings below. Git ignores it, so it never reaches GitHub:
 
 ```
 DATABASE_URL=postgresql://...
+BETTER_AUTH_SECRET=a long random text
+
+# Optional: "Continue with Google"
+GOOGLE_CLIENT_ID=...
+GOOGLE_CLIENT_SECRET=...
 ```
 
-Without it, the app shows the sample games in `data/sample`.
+Without `DATABASE_URL`, the app shows the sample games in `data/sample` and nobody can log in.
 
 ## How it is organized
 
@@ -51,9 +56,9 @@ Folders in parentheses, such as `(account)`, group pages and do not appear in th
 - [x] Every screen, on phone and desktop, in two languages
 - [x] Business rules with tests
 - [x] Catalog, plans and pickup points from Neon (PostgreSQL)
-- [ ] Accounts: email, Google and guest
+- [x] Accounts with Better Auth: email, Google and guest
 - [ ] Rentals, queue and returns saved on the server
 - [ ] Test payments with Stripe
 - [ ] Game data and covers from BoardGameGeek
 
-Until accounts exist, the demo is saved in the visitor's browser.
+Logins live in the database. What each person rents is still saved in their browser.

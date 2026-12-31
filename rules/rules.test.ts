@@ -14,7 +14,7 @@ import type { Account, Shop } from "./types";
 const TODAY = "2026-12-30";
 const shop: Shop = { games, plans, pickupPoints };
 const member = guest(TODAY);
-const newcomer: Account = { ...visitor, isLoggedIn: true };
+const newcomer: Account = visitor;
 const game = (slug: string) => games.find((one) => one.slug === slug)!;
 const slugs = (list: { slug: string }[]) => list.map((one) => one.slug);
 

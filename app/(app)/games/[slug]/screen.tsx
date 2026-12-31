@@ -13,9 +13,9 @@ import type { Game } from "@/rules/types";
 
 function usePlanText(game: Game) {
   const { t, pick } = useI18n();
-  const { shop, account, plan } = useShop();
+  const { shop, user, account, plan } = useShop();
   const minimum = pick(minimumPlan(shop.plans, game).name);
-  if (!plan) return `${account.isLoggedIn ? `${t.game.noPlan} ` : ""}${t.game.needAtLeast(minimum)}`;
+  if (!plan) return `${user ? `${t.game.noPlan} ` : ""}${t.game.needAtLeast(minimum)}`;
   if (account.isPaused) return t.game.pausedLong;
   if (!fitsPlan(plan, game)) return t.game.needsPlan(minimum);
   const free = freeSlots(account, shop);
@@ -34,7 +34,7 @@ function useAvailabilityText(game: Game) {
 
 export function GameScreen({ game }: { game: Game }) {
   const { t, pick, format } = useI18n();
-  const { shop, account, plan } = useShop();
+  const { shop, user, account, plan } = useShop();
   const texts = useGameTexts();
   const planText = usePlanText(game);
   const availability = useAvailabilityText(game);
@@ -54,7 +54,7 @@ export function GameScreen({ game }: { game: Game }) {
   }
 
   function runMainAction() {
-    if (!account.isLoggedIn) {
+    if (!user) {
       const reason = action === "rent" ? "rent" : "notify";
       updateAccount((current) => ({ ...current, signUp: { ...current.signUp, wantedSlug: game.slug, reason } }));
       router.push("/register");

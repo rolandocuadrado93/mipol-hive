@@ -46,10 +46,10 @@ function PlanCard() {
 
 export function HomeScreen() {
   const { t, pick, format } = useI18n();
-  const { shop, account } = useShop();
+  const { shop, user } = useShop();
   const { meta } = useGameTexts();
   const biggest = shop.plans.reduce((a, b) => (b.maxWeight > a.maxWeight ? b : a));
-  const firstName = account.name.split(/\s+/)[0];
+  const firstName = user?.name.split(/\s+/)[0] ?? "";
 
   return (
     <main className="screen home">

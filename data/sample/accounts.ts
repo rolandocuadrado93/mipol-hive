@@ -3,9 +3,6 @@ import { addDays } from "@/rules/account";
 import type { Account } from "@/rules/types";
 
 export const visitor: Account = {
-  isLoggedIn: false,
-  name: "",
-  email: "",
   planId: null,
   isPaused: false,
   renewsOn: null,
@@ -27,7 +24,6 @@ export const visitor: Account = {
 
 export const guest = (today: string): Account => ({
   ...visitor,
-  isLoggedIn: true,
   planId: "worker",
   renewsOn: addDays(today, 17),
   rentals: [{ slug: "azul", type: "plan", dueOn: null, extended: false, returnMethod: null }],

@@ -55,9 +55,9 @@ function ReturnCard({ pending }: { pending: PendingReturn }) {
 
 export function ReturnsScreen() {
   const { t } = useI18n();
-  const { account } = useShop();
+  const { user, account } = useShop();
   const mine = account.rentals.flatMap((rental) =>
-    rental.returnMethod ? [{ slug: rental.slug, customer: account.name || t.profile.guest, method: rental.returnMethod, daysLate: 0, isMine: true }] : [],
+    rental.returnMethod ? [{ slug: rental.slug, customer: user?.name || t.profile.guest, method: rental.returnMethod, daysLate: 0, isMine: true }] : [],
   );
   const pending: PendingReturn[] = [...mine, ...account.otherReturns.map((one) => ({ ...one, isMine: false }))];
 

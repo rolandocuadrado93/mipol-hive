@@ -59,11 +59,11 @@ export type Alert = { id: string; type: AlertType; slug: string; createdOn: stri
 /** A return from another customer, waiting on the store dashboard. */
 export type OtherReturn = { slug: string; customer: string; method: Method; daysLate: number };
 
-/** Everything we know about one person. */
+/** Who is logged in. Guests have no name or email. */
+export type User = { id: string; name: string; email: string; isGuest: boolean };
+
+/** What a person has in the shop: plan, games, queue... */
 export type Account = {
-  isLoggedIn: boolean;
-  name: string;
-  email: string;
   planId: PlanId | null;
   isPaused: boolean;
   renewsOn: string | null;

@@ -42,9 +42,9 @@ export const en = {
     title: "Log in to your account",
     email: "Email", emailPlaceholder: "you@example.com",
     password: "Password", passwordPlaceholder: "Your password",
-    google: "With Google",
+    google: "Continue with Google",
     submit: "Log in",
-    notYet: "Accounts are not connected yet. For now, try the app as a guest.",
+    or: "or",
     firstTime: "First time here?",
     create: "Create your account",
   },
@@ -58,7 +58,15 @@ export const en = {
     orEmail: "or with your email",
     name: "Name", namePlaceholder: "Your name",
     passwordHint: "At least 8 characters",
-    demoNote: "This is a demo: your name and email stay in this browser, and the password is not saved.",
+    demoNote: "This is a demo. We save your name and email so you can log in again, and you can delete your account at any time. Don't reuse a password from another site.",
+  },
+
+  signInProblems: {
+    wrong: "The email or the password is not right.",
+    taken: "There is already an account with that email. Log in instead.",
+    tooMany: "Too many attempts. Wait a while and try again.",
+    otherMethod: "You already have an account with that email. Log in with your password.",
+    other: "We couldn't connect to your account. Try again in a while.",
   },
 
   plan: {
@@ -296,7 +304,8 @@ export const en = {
 
   profile: {
     guest: "Guest",
-    guestNote: "Demo account, saved in this browser",
+    guestNote: "Demo account. It disappears when you leave.",
+    createAccount: "Create your own account",
     yourPlan: "Your plan",
     none: "You don't have a plan. You can choose one at any time.",
     paused: "Paused: nothing is charged until you resume it.",
@@ -308,6 +317,11 @@ export const en = {
     addresses: "Addresses and pickup points",
     store: "Store dashboard (demo)",
     logout: "Log out",
+    leave: "Leave the demo",
+    delete: "Delete my account",
+    deleteQuestion: "Your account, your plan and your games will be deleted. This cannot be undone.",
+    deleteConfirm: "Yes, delete it",
+    deleteCancel: "Keep my account",
   },
 
   addresses: {

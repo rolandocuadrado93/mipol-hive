@@ -12,12 +12,12 @@ import type { PlanId } from "@/rules/types";
 
 export function ChoosePlanScreen() {
   const { t, pick, format } = useI18n();
-  const { shop, account } = useShop();
+  const { shop, user, account } = useShop();
   const router = useRouter();
   const [chosen, setChosen] = useState<PlanId | null>(null);
   const plan = shop.plans.find((one) => one.id === chosen);
   const wanted = findGame(shop, account.signUp.wantedSlug ?? "");
-  const firstName = account.name.split(/\s+/)[0];
+  const firstName = user?.name.split(/\s+/)[0] ?? "";
 
   function continueWithoutPlan() {
     updateAccount((current) => ({ ...current, signUp: visitor.signUp }));

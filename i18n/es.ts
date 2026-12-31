@@ -43,9 +43,9 @@ export const es: Dictionary = {
     title: "Entra en tu cuenta",
     email: "Email", emailPlaceholder: "tu@correo.com",
     password: "Contraseña", passwordPlaceholder: "Tu contraseña",
-    google: "Con Google",
+    google: "Continuar con Google",
     submit: "Entrar",
-    notYet: "Las cuentas todavía no están conectadas. De momento, prueba la app como invitado.",
+    or: "o",
     firstTime: "¿Primera vez?",
     create: "Crea tu cuenta",
   },
@@ -59,7 +59,15 @@ export const es: Dictionary = {
     orEmail: "o con tu email",
     name: "Nombre", namePlaceholder: "Cómo te llamas",
     passwordHint: "Mínimo 8 caracteres",
-    demoNote: "Esto es una demo: tu nombre y tu email se quedan en este navegador, y la contraseña no se guarda.",
+    demoNote: "Esto es una demo. Guardamos tu nombre y tu email para que puedas volver a entrar, y puedes borrar tu cuenta cuando quieras. No uses una contraseña que ya tengas en otro sitio.",
+  },
+
+  signInProblems: {
+    wrong: "El email o la contraseña no son correctos.",
+    taken: "Ya hay una cuenta con ese email. Entra con ella.",
+    tooMany: "Demasiados intentos. Espera un rato y vuelve a probar.",
+    otherMethod: "Ya tienes una cuenta con ese email. Entra con tu contraseña.",
+    other: "No hemos podido conectar con tu cuenta. Inténtalo de nuevo en un rato.",
   },
 
   plan: {
@@ -296,7 +304,8 @@ export const es: Dictionary = {
 
   profile: {
     guest: "Invitado",
-    guestNote: "Cuenta de demo, guardada en este navegador",
+    guestNote: "Cuenta de demo. Desaparece cuando sales.",
+    createAccount: "Crear mi propia cuenta",
     yourPlan: "Tu plan",
     none: "No tienes plan. Puedes elegir uno cuando quieras.",
     paused: "En pausa: no se cobra nada hasta que lo reanudes.",
@@ -308,6 +317,11 @@ export const es: Dictionary = {
     addresses: "Direcciones y puntos de recogida",
     store: "Panel de gestión (demo)",
     logout: "Cerrar sesión",
+    leave: "Salir de la demo",
+    delete: "Borrar mi cuenta",
+    deleteQuestion: "Se borrarán tu cuenta, tu plan y tus juegos. No se puede deshacer.",
+    deleteConfirm: "Sí, borrarla",
+    deleteCancel: "Conservar mi cuenta",
   },
 
   addresses: {

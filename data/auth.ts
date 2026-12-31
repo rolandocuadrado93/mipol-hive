@@ -1,0 +1,75 @@
+// Accounts and sessions, on the server. Better Auth stores a hash of each password, never the password, and checks who is who.
+import "server-only";
+import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
+import { anonymous } from "better-auth/plugins";
+import { headers } from "next/headers";
+import { cache } from "react";
+import type { User } from "@/rules/types";
+import { database } from "./database";
+
+const { BETTER_AUTH_SECRET, BETTER_AUTH_URL, VERCEL_PROJECT_PRODUCTION_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+
+/** Our own address. In Vercel it is known without configuring anything. */
+const baseURL = BETTER_AUTH_URL ?? (VERCEL_PROJECT_PRODUCTION_URL ? `https://${VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+
+const google = GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET ? { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET } : null;
+
+/** The login pages use it to offer only what is ready. */
+export const signInOptions = { isReady: Boolean(database && BETTER_AUTH_SECRET), hasGoogle: google !== null };
+
+function createAuth(pool: NonNullable<typeof database>) {
+  return betterAuth({
+    database: pool,
+    secret: BETTER_AUTH_SECRET,
+    baseURL,
+    emailAndPassword: { enabled: true, minPasswordLength: 8 },
+    socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},
+    plugins: [anonymous()], // guests: a real session without email or password
+    account: {
+      // Emails are not verified yet, so someone could register with yours. Never join that account to your Google one.
+      accountLinking: { enabled: false },
+    },
+    user: { deleteUser: { enabled: true } },
+    session: { freshAge: 0 }, // deleting the account does not ask to log in again
+    rateLimit: {
+      storage: "database", // Vercel runs many copies of the app; the count has to be shared
+      customRules: {
+        "/sign-in/anonymous": { window: 3600, max: 20 },
+        "/sign-up/email": { window: 3600, max: 10 },
+        "/get-session": false,
+      },
+    },
+    advanced: { ipAddress: { ipAddressHeaders: ["x-real-ip"] } }, // set by Vercel, visitors cannot fake it
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (user) => {
+            const taken = await pool.query("select 1 from profiles where email = $1", [user.email]);
+            if (taken.rows.length > 0) throw new APIError("UNPROCESSABLE_ENTITY", { code: "USER_ALREADY_EXISTS", message: "User already exists" });
+          },
+          // Better Auth keeps the login in its own tables; everything about the shop hangs from our "profiles".
+          after: async (user) => {
+            await pool.query("insert into profiles (auth_id, name, email) values ($1, $2, $3)", [user.id, user.name, user.email]);
+          },
+        },
+      },
+    },
+  });
+}
+
+let auth: ReturnType<typeof createAuth> | null = null;
+
+/** Created the first time someone needs it. Null while the database or the secret are missing. */
+export function getAuth() {
+  if (!auth && database && signInOptions.isReady) auth = createAuth(database);
+  return auth;
+}
+
+/** Who is visiting, or null. The browser cannot fake it: the server checks the session cookie. */
+export const getUser = cache(async (): Promise<User | null> => {
+  const session = await getAuth()?.api.getSession({ headers: await headers() });
+  if (!session) return null;
+  const { id, name, email, isAnonymous } = session.user;
+  return isAnonymous ? { id, name: "", email: "", isGuest: true } : { id, name, email, isGuest: false };
+});

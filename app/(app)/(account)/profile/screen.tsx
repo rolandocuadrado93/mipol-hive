@@ -1,14 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { BellLink } from "@/components/alerts";
 import { PlanLevel } from "@/components/game";
 import { Hexagon } from "@/components/hexagon";
 import { Icon } from "@/components/icon";
 import { LanguageSwitch } from "@/components/language-switch";
 import { useShop } from "@/components/shop-provider";
-import { today, updateAccount } from "@/data/demo-account";
-import { visitor } from "@/data/sample/accounts";
+import { ProblemMessage, useSignIn } from "@/components/sign-in";
+import { deleteAccount, signOut } from "@/data/auth-client";
+import { forgetAccount, today, updateAccount } from "@/data/demo-account";
 import { useI18n } from "@/i18n/provider";
 import { changePlan, gamesOverLimit } from "@/rules/account";
 import type { Plan } from "@/rules/types";
@@ -38,25 +40,54 @@ function PlanButton({ plan }: { plan: Plan | null }) {
   );
 }
 
+/** Log out and delete the account. */
+function Leave() {
+  const { t } = useI18n();
+  const { user } = useShop();
+  const { isBusy, problem, run } = useSignIn();
+  const [isAsking, setIsAsking] = useState(false);
+  if (!user) return null;
+
+  async function removeAccount() {
+    const failure = await deleteAccount();
+    if (!failure) forgetAccount();
+    return failure;
+  }
+
+  return (
+    <>
+      <ul className="list">
+        <li><button type="button" className="list-row link" disabled={isBusy} onClick={() => run(() => signOut(user), "/")}>{user.isGuest ? t.profile.leave : t.profile.logout}</button></li>
+        {!user.isGuest && !isAsking && <li><button type="button" className="list-row link" onClick={() => setIsAsking(true)}>{t.profile.delete}</button></li>}
+      </ul>
+      {isAsking && (
+        <div className="card">
+          <p>{t.profile.deleteQuestion}</p>
+          <div className="buttons">
+            <button type="button" className="button button-secondary" disabled={isBusy} onClick={() => run(removeAccount, "/")}>{t.profile.deleteConfirm}</button>
+            <button type="button" className="button button-primary" onClick={() => setIsAsking(false)}>{t.profile.deleteCancel}</button>
+          </div>
+        </div>
+      )}
+      <ProblemMessage problem={problem} />
+    </>
+  );
+}
+
 export function ProfileScreen() {
   const { t, pick, format } = useI18n();
-  const { shop, account, plan } = useShop();
-  const router = useRouter();
-  const name = account.name || t.profile.guest;
+  const { shop, user, account, plan } = useShop();
+  const name = user?.name || t.profile.guest;
   const initials = name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
-
-  function logOut() {
-    updateAccount(() => visitor);
-    router.push("/");
-  }
 
   return (
     <main className="screen medium">
       <div className="row">
         <Hexagon size={72}><span className="initials" style={{ fontSize: 26 }} aria-hidden="true">{initials}</span></Hexagon>
-        <div className="row-text"><h1 className="title-s">{name}</h1><p className="note">{account.email || t.profile.guestNote}</p></div>
+        <div className="row-text"><h1 className="title-s">{name}</h1><p className="note">{user?.email || t.profile.guestNote}</p></div>
         <div className="phone-only"><BellLink /></div>
       </div>
+      {user?.isGuest && <Link className="button button-primary start" href="/register">{t.profile.createAccount}</Link>}
       <section className="group">
         <h2 className="eyebrow">{t.profile.yourPlan}</h2>
         <p className="note bold">
@@ -76,8 +107,8 @@ export function ProfileScreen() {
           <li><Link className="list-row row-between" href="/profile/addresses">{t.profile.addresses}<Icon name="chevron" size={20} /></Link></li>
           <li className="list-row row-between">{t.language}<LanguageSwitch /></li>
           <li><Link className="list-row link" href="/store/returns">{t.profile.store}</Link></li>
-          <li><button type="button" className="list-row link" onClick={logOut}>{t.profile.logout}</button></li>
         </ul>
+        <Leave />
       </section>
     </main>
   );

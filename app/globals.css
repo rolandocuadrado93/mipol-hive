@@ -321,7 +321,10 @@ textarea.field { height: 76px; padding: 10px 16px; resize: none; }
 .auth { position: relative; overflow: hidden; }
 .auth .back, .auth .logo { position: relative; }
 .auth .logo { margin-top: 44px; }
-.auth form { margin-top: 8px; }
+.problem { font-weight: 700; color: #a12a12; }
+.problem:empty { display: none; }
+.divider { display: flex; align-items: center; gap: 12px; }
+.divider::before, .divider::after { content: ""; flex: 1; border-top: 2px solid var(--line); }
 .visitor { display: flex; justify-content: center; gap: 10px; padding: 6px 12px 2px; }
 .visitor .language { display: none; }
 
