@@ -4,6 +4,7 @@
   --ink: #2a1b0e; --ink-soft: #7a4e12;
   --brand: #f5a524; --brand-hover: #e8940a; --brand-strong: #8f5300; --brand-soft: #fde7be; --on-brand: #2a1b0e;
   --line: #f2d29a; --line-strong: #b07410; --shadow: #b07410;
+  --honey: #e8940a; --honey-deep: #d07f06;
   --accent: #1f8a7e; --focus: #0e6b61; --shine: #ffd98a;
   --font-display: "Lilita One", "Baloo 2 Variable", system-ui, sans-serif;
   --font-stamp: "Luckiest Guy", "Lilita One", system-ui, sans-serif;
@@ -171,13 +172,14 @@ a.link:hover, button.link:hover { text-decoration: underline; }
 .done > * { flex: none; max-width: 420px; }
 
 /* ---------- Landing: the drop of honey ---------- */
-.honey { position: absolute; inset: 0; pointer-events: none; container-type: size; }
-.drop { position: absolute; right: 22px; top: 74px; overflow: visible; transform-origin: 50% 0; }
+/* --drop-x: from the right side to the center of the drop. --drop-y: where it hangs. */
+.honey { --drop-x: 29px; --drop-y: 74px; position: absolute; inset: 0; pointer-events: none; container-type: size; }
+.drop { position: absolute; right: calc(var(--drop-x) - 7px); top: var(--drop-y); overflow: visible; transform-origin: 50% 0; }
 .pool { position: absolute; left: 0; bottom: 0; width: 100%; height: 120px; transform-origin: 50% 100%; }
-.ripple { position: absolute; right: -3px; bottom: 69px; width: 64px; height: 16px; border-radius: 50%; border: 3px solid var(--shine); opacity: 0; }
+.ripple { position: absolute; right: calc(var(--drop-x) - 32px); bottom: 69px; width: 64px; height: 16px; border-radius: 50%; border: 3px solid var(--shine); opacity: 0; }
 .splash { position: absolute; bottom: 81px; width: 7px; height: 7px; border-radius: 50%; background: var(--brand); opacity: 0; }
-.splash-left { right: 31px; }
-.splash-right { right: 20px; }
+.splash-left { right: calc(var(--drop-x) + 2px); }
+.splash-right { right: calc(var(--drop-x) - 9px); }
 
 @media (prefers-reduced-motion: no-preference) {
   .drop { animation: drop 4.8s infinite; }
@@ -195,8 +197,8 @@ a.link:hover, button.link:hover { text-decoration: underline; }
   34% { transform: translateY(0) scale(.85); animation-timing-function: ease-in-out; }
   42% { transform: translateY(3px) scale(.88, 1.3); animation-timing-function: ease-out; }
   46% { transform: translateY(8px) scale(1, 1.05); animation-timing-function: cubic-bezier(.5, 0, 1, .6); }
-  62% { transform: translateY(calc(100cqh - 172px)) scale(.85, 1.35); opacity: 1; }
-  62.5%, 100% { transform: translateY(calc(100cqh - 172px)) scale(.85, 1.35); opacity: 0; }
+  62% { transform: translateY(calc(100cqh - 98px - var(--drop-y))) scale(.85, 1.35); opacity: 1; }
+  62.5%, 100% { transform: translateY(calc(100cqh - 98px - var(--drop-y))) scale(.85, 1.35); opacity: 0; }
 }
 @keyframes pool { 0%, 62%, 76%, 100% { transform: scaleY(1); } 68% { transform: scaleY(1.05); } }
 @keyframes ripple { 0%, 61.9% { transform: scale(.2); opacity: 0; } 62% { transform: scale(.25); opacity: 1; } 86%, 100% { transform: scale(1.7); opacity: 0; } }
@@ -291,17 +293,31 @@ textarea.field { height: 76px; padding: 10px 16px; resize: none; }
 /* ---------- Landing, login and visitors ---------- */
 .landing { overflow: hidden; }
 .hero { position: relative; overflow: hidden; padding: 16px 44px 130px 24px; }
+.hero-comb { position: absolute; top: -40px; right: -64px; }
 .hero-content { position: relative; display: flex; flex-direction: column; align-items: flex-start; }
 .hero .logo { margin-top: 20px; }
 .hero .eyebrow { margin-top: 40px; }
 .hero h1 { margin-top: 8px; }
 .hero .soft { margin-top: 12px; max-width: 420px; }
 .hero-buttons { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin: 26px 0 10px; }
-.steps { margin-top: -1px; padding: 28px 24px 36px; background: #e8940a; }
+.steps { position: relative; margin-top: -1px; padding: 28px 24px 36px; background: var(--honey); }
 .steps ol { display: flex; flex-direction: column; gap: 20px; margin-top: 20px; }
 .steps li { display: flex; gap: 14px; }
 .step-number { font-size: 24px; }
-.closing { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 36px 24px 32px; text-align: center; }
+.steps h2, .steps ol, .closing > :not(.wave) { position: relative; }
+.steps li p { text-wrap: balance; }
+.closing { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; margin-top: -1px; padding: 92px 24px 48px; background: var(--honey-deep); text-align: center; }
+.closing .note { color: var(--ink); }
+.wave { position: absolute; top: 0; left: 0; width: 100%; height: 60px; fill: var(--honey); }
+.button-dark { background: var(--ink); color: var(--bg); }
+.button-dark:hover { background: #44301d; }
+
+/* Honeycomb sides. The drawing is a mask, so its color is just the background color.
+   The second image is "subtracted" from the first: it removes whole cells, so the border follows their shape. */
+.comb { display: none; position: absolute; inset-block: 0; pointer-events: none; background: var(--brand-soft); mask-composite: subtract; mask-repeat: repeat-y; mask-size: 1920px 552px; }
+.comb-left { left: 0; right: round(50% + 590px, 1px); mask-image: url("/honeycomb.svg"), url("/honeycomb-edge-left.svg"); mask-position: right 0 top -52px, right -1px top -52px; }
+/* round() makes the width fit an exact number of cells (80px each), counting from the right side. */
+.comb-right { right: 0; width: calc(round(down, 50% - 216px, 80px) - 44px); mask-image: url("/honeycomb.svg"), url("/honeycomb-edge-right.svg"); mask-position: right -44px top -52px, left -1px top -52px; }
 .auth { position: relative; overflow: hidden; }
 .auth .back, .auth .logo { position: relative; }
 .auth .logo { margin-top: 44px; }
@@ -327,7 +343,12 @@ textarea.field { height: 76px; padding: 10px 16px; resize: none; }
   .steps { padding: 48px max(32px, calc((100vw - 1040px) / 2)) 64px; }
   .steps ol { flex-direction: row; gap: 40px; margin-top: 32px; }
   .steps li { flex: 1; }
-  .closing { padding: 72px 32px; }
+  .closing { padding: 130px 32px 88px; }
+  .wave { height: 90px; }
+  .comb { display: block; }
+  /* The colored cells grow like the rest: from 64px to almost 85px. */
+  .hero-comb { top: 0; right: 0; transform: translate(84px, -52px) scale(1.3213); transform-origin: 100% 0; }
+  .honey { --drop-x: 38px; --drop-y: 98px; }
   .nav nav { display: flex; gap: 8px; }
   .nav nav a { flex-direction: row; min-height: 44px; padding: 0 16px; border-radius: var(--pill); font-size: 17px; }
   .nav nav a svg { display: none; }

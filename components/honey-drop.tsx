@@ -8,7 +8,7 @@ export function HoneyDrop() {
       </svg>
       <svg className="pool" viewBox="0 0 390 120" preserveAspectRatio="none">
         <path d="M0 120L0 80C40 72 72 86 122 78C172 70 204 54 262 51C312 48 342 40 390 44L390 120Z" fill="#f5a524" />
-        <path d="M0 120L0 104C100 96 252 90 390 82L390 120Z" fill="#e8940a" />
+        <path d="M0 120L0 104C100 96 252 90 390 82L390 120Z" fill="var(--honey)" />
         <path d="M168 70C200 61 228 56 262 56M300 52C320 50 334 47 350 46" fill="none" stroke="#ffd98a" strokeWidth="4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
       </svg>
       <span className="ripple" />
