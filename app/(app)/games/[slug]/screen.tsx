@@ -10,7 +10,7 @@ import { setQueued, setWaiting } from "@/data/actions";
 import { rememberWanted } from "@/data/wanted";
 import { useI18n } from "@/i18n/provider";
 import { canUseQueue, freeSlots, isAtHome, mainAction, needsBaseGame } from "@/rules/account";
-import { fitsPlan, minimumPlan, weeklyPrice, weightLabel } from "@/rules/catalog";
+import { depositOf, fitsPlan, minimumPlan, weeklyPrice, weightLabel } from "@/rules/catalog";
 import type { Game } from "@/rules/types";
 
 function usePlanText(game: Game) {
@@ -97,7 +97,7 @@ export function GameScreen({ game }: { game: Game }) {
           <h2 className="eyebrow">{plan ? t.game.withYourPlan : t.game.withPlan}</h2>
           <p>{planText}</p>
           <h2 className="eyebrow">{t.game.single}</h2>
-          <p>{t.game.singlePrice(format.money(weeklyPrice(game.weight)))}</p>
+          <p>{t.game.singlePrice(format.money(weeklyPrice(game.weight)), format.money(depositOf(game)))}</p>
         </div>
         <p className="note bold" role="status">{availability}</p>
         {message}

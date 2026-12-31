@@ -9,7 +9,7 @@ import { useAction } from "@/components/use-action";
 import { rent, saveDelivery } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
 import { canDeliver, canRent } from "@/rules/account";
-import { fitsPlan, minimumPlan, rentalTotal, weeklyPrice } from "@/rules/catalog";
+import { depositOf, fitsPlan, minimumPlan, rentalTotal, weeklyPrice } from "@/rules/catalog";
 import type { Game, RentalType } from "@/rules/types";
 
 export function RentScreen({ game }: { game: Game }) {
@@ -41,7 +41,7 @@ export function RentScreen({ game }: { game: Game }) {
         <legend className="eyebrow">{t.rent.type}</legend>
         <Option group="type" title={plan ? t.rent.withMyPlan(pick(plan.name)) : t.game.withPlan} note={planNote} price={format.money(0)}
           checked={type === "plan"} disabled={!canUsePlan} onChoose={() => setChosen("plan")} />
-        <Option group="type" title={t.game.single} note={t.rent.singleNote} price={format.money(weeklyPrice(game.weight))}
+        <Option group="type" title={t.game.single} note={t.rent.singleNote(format.money(depositOf(game)))} price={format.money(weeklyPrice(game.weight))}
           checked={type === "single"} onChoose={() => setChosen("single")} />
       </fieldset>
       <DeliveryPicker type={type} delivery={delivery} onChange={setDelivery} />

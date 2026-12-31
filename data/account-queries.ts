@@ -1,6 +1,6 @@
 // What each person has, in the database. The rules decide what is allowed; here we read it and write it down.
 import { addDays, addMonths, canRent, canUseQueue, currentPlan, gamesOverLimit, nextShipment } from "@/rules/account";
-import { findGame, rentalTotal, DEPOSIT } from "@/rules/catalog";
+import { depositOf, findGame, rentalTotal } from "@/rules/catalog";
 import type { Account, DeliveryDetails, Game, Method, PendingReturn, PlanId, RentalType, Shop } from "@/rules/types";
 
 /** Anything that can run a query: the shared connections, a transaction or the test database. */
@@ -22,7 +22,7 @@ function ensure(condition: unknown): asserts condition {
 const ACCOUNT = `
   select p.delivery_method, p.pickup_point_id, p.address, p.postal_code, p.city, p.has_delivery_details,
          s.plan_id, s.status, s.renews_on::text as renews_on,
-         (select coalesce(json_agg(json_build_object('slug', g.slug, 'type', r.type, 'dueOn', r.due_on, 'extended', r.extended,
+         (select coalesce(json_agg(json_build_object('slug', g.slug, 'type', r.type, 'dueOn', r.due_on, 'extended', r.extended, 'deposit', r.deposit,
                                                      'returnMethod', r.return_method) order by r.id), '[]')
             from rentals r join copies c on c.id = r.copy_id join games g on g.id = c.game_id
            where r.profile_id = p.id and r.status not in ('closed', 'cancelled')) as rentals,
@@ -104,7 +104,7 @@ async function takeHome({ db, profileId, demoId, account, today }: Context, game
     ensure(rows.length === 1);
     await db.query(
       `insert into rentals (profile_id, copy_id, type, delivery_method, sent_on, due_on, price, deposit) values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [profileId, rows[0].id, type, method, today, type === "single" ? addDays(today, 7) : null, rentalTotal(game, type, method), type === "single" ? DEPOSIT : 0],
+      [profileId, rows[0].id, type, method, today, type === "single" ? addDays(today, 7) : null, rentalTotal(game, type, method), type === "single" ? depositOf(game) : 0],
     );
   }
   const slugs = games.map((game) => game.slug);
@@ -285,7 +285,7 @@ export async function setUpGuest(db: Database, profileId: string, today: string)
   }
   // Lucía has the only Terraforming Mars of this demo and wants to return it, one day late.
   await run(`insert into rentals (profile_id, copy_id, type, status, delivery_method, return_method, sent_on, due_on, price, deposit)
-             select p.id, ${box}, 'single', 'return_requested', 'pickup_point', 'pickup_point', $3::date - 8, $3::date - 1, 7.90, 20
+             select p.id, ${box}, 'single', 'return_requested', 'pickup_point', 'pickup_point', $3::date - 8, $3::date - 1, 7.90, 35
                from profiles p where p.email = 'lucia@example.com'`, "terraforming-mars", today);
   await run(`update copies set status = 'in_transit' where id = ${box}`, "terraforming-mars");
 

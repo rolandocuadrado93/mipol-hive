@@ -107,7 +107,7 @@ describe("a member", () => {
     await queries.saveDelivery({ db, profileId: ana.id }, HOME);
     await act(ana, (context) => queries.rentGame(context, "wingspan", "single"));
     const { rows } = await db.query("select price::float as price, deposit::float as deposit from rentals where profile_id = $1", [ana.id]);
-    expect(rows).toEqual([{ price: 9.8, deposit: 20 }]);
+    expect(rows).toEqual([{ price: 9.8, deposit: 30 }]);
     await act(ana, (context) => queries.extendRental(context, "wingspan"));
     expect((await accountOf(ana)).rentals[0].dueOn).toBe("2027-01-13");
     await expect(act(ana, (context) => queries.extendRental(context, "wingspan"))).rejects.toThrow(queries.NotPossible);

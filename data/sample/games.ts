@@ -10,7 +10,7 @@ export const games: Game[] = [
       es: "Coge azulejos del centro de la mesa y decora el muro del palacio. Las reglas se explican en cinco minutos y las partidas son muy tensas.",
     },
     type: "base", baseGameSlug: null, category: "family",
-    minPlayers: 2, maxPlayers: 4, minPlaytime: 30, maxPlaytime: 45, minAge: 8, weight: 1.8,
+    minPlayers: 2, maxPlayers: 4, minPlaytime: 30, maxPlaytime: 45, minAge: 8, weight: 1.8, value: 40,
     availableCopies: 3, isNew: false,
   },
   {
@@ -21,7 +21,7 @@ export const games: Game[] = [
       es: "Coloniza una isla, negocia con el resto y construye pueblos y caminos. El clásico para empezar a jugar en serio.",
     },
     type: "base", baseGameSlug: null, category: "family",
-    minPlayers: 3, maxPlayers: 4, minPlaytime: 60, maxPlaytime: 120, minAge: 10, weight: 2.3,
+    minPlayers: 3, maxPlayers: 4, minPlaytime: 60, maxPlaytime: 120, minAge: 10, weight: 2.3, value: 45,
     availableCopies: 2, isNew: false,
   },
   {
@@ -32,7 +32,7 @@ export const games: Game[] = [
       es: "Da una pista sobre una carta ilustrada para que los demás la encuentren. Ni muy clara ni muy rara: ahí está la gracia.",
     },
     type: "base", baseGameSlug: null, category: "party",
-    minPlayers: 3, maxPlayers: 8, minPlaytime: 30, maxPlaytime: 30, minAge: 8, weight: 1.2,
+    minPlayers: 3, maxPlayers: 8, minPlaytime: 30, maxPlaytime: 30, minAge: 8, weight: 1.2, value: 35,
     availableCopies: 4, isNew: false,
   },
   {
@@ -43,7 +43,7 @@ export const games: Game[] = [
       es: "Atrae aves a tus hábitats y encadena sus poderes. Precioso de ver y más profundo de lo que parece.",
     },
     type: "base", baseGameSlug: null, category: "strategy",
-    minPlayers: 1, maxPlayers: 5, minPlaytime: 40, maxPlaytime: 70, minAge: 10, weight: 2.5,
+    minPlayers: 1, maxPlayers: 5, minPlaytime: 40, maxPlaytime: 70, minAge: 10, weight: 2.5, value: 60,
     availableCopies: 1, isNew: false,
   },
   {
@@ -54,7 +54,7 @@ export const games: Game[] = [
       es: "Dos equipos, una palabra de pista y muchas formas de liarla. Perfecto para grupos grandes.",
     },
     type: "base", baseGameSlug: null, category: "party",
-    minPlayers: 2, maxPlayers: 8, minPlaytime: 15, maxPlaytime: 15, minAge: 10, weight: 1.3,
+    minPlayers: 2, maxPlayers: 8, minPlaytime: 15, maxPlaytime: 15, minAge: 10, weight: 1.3, value: 20,
     availableCopies: 5, isNew: false,
   },
   {
@@ -65,7 +65,7 @@ export const games: Game[] = [
       es: "Dirige una corporación y vuelve Marte habitable: oxígeno, océanos, ciudades y muchas cartas.",
     },
     type: "base", baseGameSlug: null, category: "strategy",
-    minPlayers: 1, maxPlayers: 5, minPlaytime: 120, maxPlaytime: 120, minAge: 12, weight: 3.3,
+    minPlayers: 1, maxPlayers: 5, minPlaytime: 120, maxPlaytime: 120, minAge: 12, weight: 3.3, value: 70,
     availableCopies: 0, isNew: true,
   },
   {
@@ -76,7 +76,7 @@ export const games: Game[] = [
       es: "Campaña de mazmorras con decenas de escenarios. Una caja enorme para grupos con constancia.",
     },
     type: "base", baseGameSlug: null, category: "strategy",
-    minPlayers: 1, maxPlayers: 4, minPlaytime: 60, maxPlaytime: 120, minAge: 14, weight: 3.9,
+    minPlayers: 1, maxPlayers: 4, minPlaytime: 60, maxPlaytime: 120, minAge: 14, weight: 3.9, value: 140,
     availableCopies: 1, isNew: true,
   },
   {
@@ -87,7 +87,7 @@ export const games: Game[] = [
       es: "Coloca losetas, construye ciudades y caminos, y reparte tus meeples con cabeza.",
     },
     type: "base", baseGameSlug: null, category: "family",
-    minPlayers: 2, maxPlayers: 5, minPlaytime: 35, maxPlaytime: 35, minAge: 7, weight: 1.9,
+    minPlayers: 2, maxPlayers: 5, minPlaytime: 35, maxPlaytime: 35, minAge: 7, weight: 1.9, value: 35,
     availableCopies: 3, isNew: true,
   },
   {
@@ -98,7 +98,7 @@ export const games: Game[] = [
       es: "Suma aves europeas y poderes nuevos a tus partidas de Wingspan.",
     },
     type: "expansion", baseGameSlug: "wingspan", category: "strategy",
-    minPlayers: 1, maxPlayers: 5, minPlaytime: 40, maxPlaytime: 70, minAge: 10, weight: 2.4,
+    minPlayers: 1, maxPlayers: 5, minPlaytime: 40, maxPlaytime: 70, minAge: 10, weight: 2.4, value: 30,
     availableCopies: 2, isNew: false,
   },
 ];

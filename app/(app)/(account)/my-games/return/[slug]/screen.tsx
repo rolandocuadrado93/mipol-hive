@@ -40,7 +40,7 @@ export function ReturnScreen({ game }: { game: Game }) {
       </fieldset>
       <section>
         <h2 className="eyebrow">{t.return.next}</h2>
-        <p>{rental.type === "plan" ? t.return.nextPlan : t.return.nextSingle}</p>
+        <p>{rental.type === "plan" ? t.return.nextPlan : t.return.nextSingle(format.money(rental.deposit))}</p>
       </section>
       {message}
       <div className="actions"><button type="button" className="button button-primary button-large" disabled={isBusy} onClick={request}>{t.return.request}</button></div>

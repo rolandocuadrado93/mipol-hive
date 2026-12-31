@@ -133,7 +133,7 @@ export const en = {
     pay: (price: string) => `Pay ${price}`,
     oneWeek: (game: string) => `${game} · 1 week`,
     total: "Total",
-    deposit: "We also hold a €20 deposit on your card. We release it when you return the game with all its pieces.",
+    deposit: (deposit: string) => `We also hold a ${deposit} deposit on your card. We release it when you return the game with all its pieces.`,
   },
 
   firstGames: {
@@ -208,7 +208,7 @@ export const en = {
     includedFree: (plan: string, n: number) => `Included in ${plan}. You have ${n === 1 ? "1 free slot" : `${n} free slots`}.`,
     includedFull: (n: number) =>
       `Included, but you already have ${n === 1 ? "your game" : `your ${n} games`} at home. Return one to swap it.`,
-    singlePrice: (price: string) => `${price} per week, plus a €20 refundable deposit.`,
+    singlePrice: (price: string, deposit: string) => `${price} per week, plus a ${deposit} refundable deposit.`,
     outQueued: "No copies right now. It's in your queue: we'll alert you when one comes back.",
     outCanQueue: "No copies right now. Add it to your queue and we'll alert you when one comes back.",
     outNotify: "No copies right now. We'll alert you as soon as one comes back.",
@@ -242,7 +242,7 @@ export const en = {
     pausedNow: "Your plan is paused",
     needs: (plan: string) => `This game needs ${plan}`,
     noSlots: "No free slots in your plan",
-    singleNote: "1 week · €20 deposit, released when you return it",
+    singleNote: (deposit: string) => `1 week · ${deposit} deposit, released when you return it`,
     confirm: "Confirm",
     goToPayment: "Go to payment",
   },
@@ -314,7 +314,7 @@ export const en = {
     homePickup: "Home pickup", homePickupNote: "We come by in 24–48 h",
     next: "What happens next",
     nextPlan: "When it reaches us, we check that it's complete. Then your slot is released and you can request another game.",
-    nextSingle: "When it reaches us, we check that it's complete. Then we release your €20 deposit.",
+    nextSingle: (deposit: string) => `When it reaches us, we check that it's complete. Then we release your ${deposit} deposit.`,
     request: "Request return",
   },
 
@@ -330,7 +330,7 @@ export const en = {
     copy_available: { title: (game: string) => `${game} is available!`, text: "A copy is back. It isn't reserved.", action: "See game" },
     copyInQueue: "It's in your queue: you can request it now.",
     slot_free: { title: (game: string) => `We've received ${game}`, text: "You now have a free slot in your plan.", action: "See my queue" },
-    deposit_released: { title: (game: string) => `We've received ${game}`, text: "It's complete: we're releasing your €20 deposit.", action: "See history" },
+    deposit_released: { title: (game: string) => `We've received ${game}`, text: "It's complete: we're releasing your deposit.", action: "See history" },
     new_arrival: { title: (game: string) => `New arrival: ${game}`, text: "It's already in the catalog.", action: "See game" },
     at_pickup_point: { title: (game: string) => `${game} is at your pickup point`, text: "Pick it up whenever you like.", action: "See my games" },
   },

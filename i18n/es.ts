@@ -134,7 +134,7 @@ export const es: Dictionary = {
     pay: (price) => `Pagar ${price}`,
     oneWeek: (game) => `${game} · 1 semana`,
     total: "Total",
-    deposit: "Además retenemos 20 € de fianza en tu tarjeta. Los liberamos cuando nos devuelves el juego con todas sus piezas.",
+    deposit: (deposit) => `Además retenemos ${deposit} de fianza en tu tarjeta. Los liberamos cuando nos devuelves el juego con todas sus piezas.`,
   },
 
   firstGames: {
@@ -209,7 +209,7 @@ export const es: Dictionary = {
     includedFree: (plan, n) => `Incluido en tu plan ${plan}. ${n === 1 ? "Te queda 1 hueco libre" : `Te quedan ${n} huecos libres`}.`,
     includedFull: (n) =>
       `Incluido, pero ya tienes ${n === 1 ? "tu juego" : `tus ${n} juegos`} en casa. Devuelve uno para cambiarlo.`,
-    singlePrice: (price) => `${price} por semana, más 20 € de fianza que te devolvemos.`,
+    singlePrice: (price, deposit) => `${price} por semana, más ${deposit} de fianza que te devolvemos.`,
     outQueued: "Ahora no hay copias libres. Lo tienes en tu cola: te avisamos cuando vuelva una.",
     outCanQueue: "Ahora no hay copias libres. Añádelo a tu cola y te avisamos cuando vuelva una.",
     outNotify: "Ahora no hay copias libres. Te avisamos en cuanto vuelva una.",
@@ -243,7 +243,7 @@ export const es: Dictionary = {
     pausedNow: "Tu plan está en pausa",
     needs: (plan) => `Este juego necesita el plan ${plan}`,
     noSlots: "No te quedan huecos en el plan",
-    singleNote: "1 semana · fianza de 20 € que se libera al devolverlo",
+    singleNote: (deposit) => `1 semana · fianza de ${deposit} que se libera al devolverlo`,
     confirm: "Confirmar",
     goToPayment: "Ir al pago",
   },
@@ -314,7 +314,7 @@ export const es: Dictionary = {
     homePickup: "Recogida en casa", homePickupNote: "Pasamos en 24–48 h",
     next: "Qué pasa después",
     nextPlan: "Cuando nos llegue, revisamos que esté completo. Entonces se libera tu hueco y puedes pedir otro juego.",
-    nextSingle: "Cuando nos llegue, revisamos que esté completo. Entonces liberamos tu fianza de 20 €.",
+    nextSingle: (deposit) => `Cuando nos llegue, revisamos que esté completo. Entonces liberamos tu fianza de ${deposit}.`,
     request: "Pedir devolución",
   },
 
@@ -330,7 +330,7 @@ export const es: Dictionary = {
     copy_available: { title: (game) => `¡${game} está disponible!`, text: "Ha vuelto una copia. No está reservada.", action: "Ver juego" },
     copyInQueue: "Está en tu cola: ya lo puedes pedir.",
     slot_free: { title: (game) => `Hemos recibido ${game}`, text: "Ya tienes un hueco libre en tu plan.", action: "Ver mi cola" },
-    deposit_released: { title: (game) => `Hemos recibido ${game}`, text: "Está completo: liberamos tu fianza de 20 €.", action: "Ver historial" },
+    deposit_released: { title: (game) => `Hemos recibido ${game}`, text: "Está completo: liberamos tu fianza.", action: "Ver historial" },
     new_arrival: { title: (game) => `Novedad: ${game}`, text: "Ya está en el catálogo.", action: "Ver juego" },
     at_pickup_point: { title: (game) => `${game} está en tu punto de recogida`, text: "Recógelo cuando quieras.", action: "Ver mis juegos" },
   },

@@ -4,11 +4,11 @@ import { pickupPoints } from "@/data/sample/pickup-points";
 import { plans } from "@/data/sample/plans";
 import { visitor } from "@/data/sample/visitor";
 import { addMonths, canDeleteAccount, canDeliver, canRent, freeSlots, gamesOverLimit, mainAction, move, needsBaseGame, nextShipment, queueStatus, starterGames } from "./account";
-import { minimumPlan, planLevel, rentalTotal, searchGames, weeklyPrice } from "./catalog";
+import { depositOf, minimumPlan, planLevel, rentalTotal, searchGames, weeklyPrice } from "./catalog";
 import type { Account, Rental, RentalType, Shop } from "./types";
 
 const shop: Shop = { games, plans, pickupPoints };
-const rental = (slug: string, type: RentalType = "plan"): Rental => ({ slug, type, dueOn: null, extended: false, returnMethod: null });
+const rental = (slug: string, type: RentalType = "plan"): Rental => ({ slug, type, dueOn: null, extended: false, returnMethod: null, deposit: 0 });
 /** A Worker plan with one of its two games at home. */
 const member: Account = { ...visitor, planId: "worker", rentals: [rental("azul")], queue: ["wingspan", "terraforming-mars", "carcassonne"] };
 const game = (slug: string) => games.find((one) => one.slug === slug)!;
@@ -17,6 +17,10 @@ const slugs = (list: { slug: string }[]) => list.map((one) => one.slug);
 describe("prices and plans", () => {
   it("sets the weekly price from the weight", () => {
     expect([2, 2.5, 3, 3.3].map(weeklyPrice)).toEqual([3.9, 5.9, 5.9, 7.9]);
+  });
+  it("asks for a deposit of about half the value of the box", () => {
+    expect(["codenames", "dixit", "catan", "gloomhaven"].map((slug) => depositOf(game(slug)))).toEqual([10, 20, 25, 70]);
+    expect(depositOf({ ...game("azul"), value: 8 })).toBe(10);
   });
   it("adds home delivery only to single rentals", () => {
     expect(rentalTotal(game("wingspan"), "single", "home")).toBeCloseTo(9.8);

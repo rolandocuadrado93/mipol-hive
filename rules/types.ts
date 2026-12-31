@@ -24,6 +24,8 @@ export type Game = {
   maxPlaytime: number | null;
   minAge: number | null;
   weight: number;
+  /** What it costs to buy the box again, in euros. */
+  value: number;
   /** Boxes on the shelf right now. */
   availableCopies: number;
   isNew: boolean;
@@ -51,6 +53,8 @@ export type Rental = {
   extended: boolean;
   /** Set once the person has asked to return it. */
   returnMethod: Method | null;
+  /** 0 with a plan. */
+  deposit: number;
 };
 
 export type AlertType = "copy_available" | "slot_free" | "deposit_released" | "new_arrival" | "at_pickup_point";

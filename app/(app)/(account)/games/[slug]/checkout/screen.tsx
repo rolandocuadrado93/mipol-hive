@@ -7,7 +7,7 @@ import { useAction } from "@/components/use-action";
 import { rent } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
 import { canDeliver, canRent } from "@/rules/account";
-import { deliveryPrice, rentalTotal, weeklyPrice } from "@/rules/catalog";
+import { deliveryPrice, depositOf, rentalTotal, weeklyPrice } from "@/rules/catalog";
 import type { Game } from "@/rules/types";
 
 export function CheckoutScreen({ game }: { game: Game }) {
@@ -31,7 +31,7 @@ export function CheckoutScreen({ game }: { game: Game }) {
         <div><dt>{method === "home" ? t.delivery.home : t.delivery.pickupPoint}</dt><dd className="strong">{delivery ? format.money(delivery) : t.free}</dd></div>
         <div><dt className="strong">{t.payment.total}</dt><dd className="title-s">{total}</dd></div>
       </dl>
-      <p className="note">{t.payment.deposit}</p>
+      <p className="note">{t.payment.deposit(format.money(depositOf(game)))}</p>
       <TestCard />
       {message}
       <div className="actions">

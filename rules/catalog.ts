@@ -2,10 +2,12 @@
 // plain functions that receive data and return data, so they are easy to test and reuse.
 import type { Category, Game, Method, Plan, RentalType, Shop } from "./types";
 
-export const DEPOSIT = 20;
 export const HOME_DELIVERY_PRICE = 3.9;
 
 export const weeklyPrice = (weight: number) => (weight <= 2 ? 3.9 : weight <= 3 ? 5.9 : 7.9);
+
+/** Half of what the box costs, rounded up to the next 5 €, and never less than 10 €. */
+export const depositOf = (game: Game) => Math.max(10, Math.ceil(game.value / 10) * 5);
 
 export const weightLabel = (weight: number) => (weight <= 2 ? "light" : weight <= 3 ? "medium" : "heavy");
 
