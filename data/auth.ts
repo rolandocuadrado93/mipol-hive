@@ -5,8 +5,9 @@ import { APIError } from "better-auth/api";
 import { anonymous } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { cache } from "react";
+import { canDeleteAccount } from "@/rules/account";
 import type { User } from "@/rules/types";
-import { setUpGuest } from "./account-queries";
+import { readAccount, setUpGuest } from "./account-queries";
 import { database, transaction } from "./database";
 import { today } from "./today";
 
@@ -33,7 +34,18 @@ function createAuth(pool: NonNullable<typeof database>) {
       accountLinking: { enabled: false },
       encryptOAuthTokens: true, // what Google gives us is stored encrypted
     },
-    user: { deleteUser: { enabled: true } },
+    user: {
+      deleteUser: {
+        enabled: true,
+        // The profile page already hides the button; this stops anyone who tries it another way.
+        beforeDelete: async (user) => {
+          const { rows } = await pool.query("select id::text as id from profiles where auth_id = $1", [user.id]);
+          if (rows.length > 0 && !canDeleteAccount(await readAccount(pool, rows[0].id, today()))) {
+            throw new APIError("CONFLICT", { code: "GAMES_TO_RETURN", message: "There are games to return" });
+          }
+        },
+      },
+    },
     session: { freshAge: 0 }, // deleting the account does not ask to log in again
     rateLimit: {
       storage: "database", // Vercel runs many copies of the app; the count has to be shared

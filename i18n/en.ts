@@ -45,7 +45,7 @@ export const en = {
         "We use one to keep you logged in and another to remember your language. During a Google login there are a few more, which last minutes.",
       ] },
       { title: "How to delete it", items: [
-        "In Profile, press “Delete my account”. Your name, your email and your sessions are deleted at once.",
+        "In Profile, press “Delete my account”. If you have games to return, the store has to check them in first. Your name, your email and your sessions are deleted at once.",
         "Guest accounts are deleted when you press “Leave the demo”. If you do not, they are cleaned up after two days, when another guest arrives.",
       ] },
     ],
@@ -90,7 +90,7 @@ export const en = {
     orEmail: "or with your email",
     name: "Name", namePlaceholder: "Your name",
     passwordHint: "At least 8 characters",
-    demoNote: "This is a demo. We save your name and email so you can log in again, and you can delete your account at any time. Don't reuse a password from another site.",
+    demoNote: "This is a demo. We save your name and email so you can log in again, and you can delete your account when you have no games to return. Don't reuse a password from another site.",
   },
 
   signInProblems: {
@@ -98,6 +98,7 @@ export const en = {
     taken: "There is already an account with that email. Log in instead.",
     tooMany: "Too many attempts. Wait a while and try again.",
     otherMethod: "You already have an account with that email. Log in with your password.",
+    gamesToReturn: "You still have games to return, so the account cannot be deleted yet.",
     other: "We couldn't connect to your account. Try again in a while.",
   },
 
@@ -351,7 +352,9 @@ export const en = {
     logout: "Log out",
     leave: "Leave the demo",
     delete: "Delete my account",
-    deleteQuestion: "Your account, your plan and your games will be deleted. This cannot be undone.",
+    deleteQuestion: "Your account, your plan and your history will be deleted. This cannot be undone.",
+    deleteLater: (n: number) => `First return the ${n === 1 ? "game" : `${n} games`} you have. You can delete your account once the store has checked ${n === 1 ? "it" : "them"}.`,
+    deleteReturn: "See my games",
     deleteConfirm: "Yes, delete it",
     deleteCancel: "Keep my account",
   },

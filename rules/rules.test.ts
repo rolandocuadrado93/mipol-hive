@@ -3,7 +3,7 @@ import { games } from "@/data/sample/games";
 import { pickupPoints } from "@/data/sample/pickup-points";
 import { plans } from "@/data/sample/plans";
 import { visitor } from "@/data/sample/visitor";
-import { addMonths, canDeliver, canRent, freeSlots, gamesOverLimit, mainAction, move, needsBaseGame, nextShipment, queueStatus, starterGames } from "./account";
+import { addMonths, canDeleteAccount, canDeliver, canRent, freeSlots, gamesOverLimit, mainAction, move, needsBaseGame, nextShipment, queueStatus, starterGames } from "./account";
 import { minimumPlan, planLevel, rentalTotal, searchGames, weeklyPrice } from "./catalog";
 import type { Account, Rental, RentalType, Shop } from "./types";
 
@@ -60,6 +60,11 @@ describe("renting", () => {
     expect(needsBaseGame(member, expansion)).toBe(true);
     expect(needsBaseGame({ ...member, rentals: [rental("wingspan")] }, expansion)).toBe(false);
     expect(needsBaseGame(member, game("azul"))).toBe(false);
+  });
+  it("does not let anyone delete their account with games to return", () => {
+    expect(canDeleteAccount(visitor)).toBe(true);
+    expect(canDeleteAccount(member)).toBe(false);
+    expect(canDeleteAccount({ ...member, rentals: [{ ...rental("azul"), returnMethod: "home" }] })).toBe(false); // the store has not checked it
   });
   it("needs an address only for home delivery", () => {
     expect(canDeliver(visitor.delivery)).toBe(true);

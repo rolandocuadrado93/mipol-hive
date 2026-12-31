@@ -13,7 +13,7 @@ import { useAction } from "@/components/use-action";
 import { changePlan, setPaused } from "@/data/actions";
 import { deleteAccount, signOut } from "@/data/auth-client";
 import { useI18n } from "@/i18n/provider";
-import { gamesOverLimit } from "@/rules/account";
+import { canDeleteAccount, gamesOverLimit } from "@/rules/account";
 import type { Plan } from "@/rules/types";
 
 function PlanButton({ plan, isBusy, run }: { plan: Plan | null } & Pick<ReturnType<typeof useAction>, "isBusy" | "run">) {
@@ -44,7 +44,7 @@ function PlanButton({ plan, isBusy, run }: { plan: Plan | null } & Pick<ReturnTy
 /** Log out and delete the account. */
 function Leave() {
   const { t } = useI18n();
-  const { user } = useShop();
+  const { user, account } = useShop();
   const { isBusy, problem, run } = useSignIn();
   const [isAsking, setIsAsking] = useState(false);
   if (!user) return null;
@@ -55,7 +55,13 @@ function Leave() {
         <li><button type="button" className="list-row link" disabled={isBusy} onClick={() => run(() => signOut(user), "/")}>{user.isGuest ? t.profile.leave : t.profile.logout}</button></li>
         {!user.isGuest && !isAsking && <li><button type="button" className="list-row link" onClick={() => setIsAsking(true)}>{t.profile.delete}</button></li>}
       </ul>
-      {isAsking && (
+      {isAsking && !canDeleteAccount(account) && (
+        <div className="card" role="status">
+          <p>{t.profile.deleteLater(account.rentals.length)}</p>
+          <Link className="button button-primary start" href="/my-games">{t.profile.deleteReturn}</Link>
+        </div>
+      )}
+      {isAsking && canDeleteAccount(account) && (
         <div className="card">
           <p>{t.profile.deleteQuestion}</p>
           <div className="buttons">

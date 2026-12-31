@@ -84,6 +84,9 @@ export const starterGames = (account: Account, shop: Shop) =>
 export const gamesOverLimit = (account: Account, plan: Plan | null) =>
   Math.max(0, planRentals(account).length - (plan?.maxGames ?? 0));
 
+/** Nobody can leave with a box of the store. A return counts once the store has checked it. */
+export const canDeleteAccount = (account: Account) => account.rentals.length === 0;
+
 /** The same list with one game in another place. */
 export function move(queue: string[], from: number, to: number): string[] {
   if (to < 0 || to >= queue.length) return queue;

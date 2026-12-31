@@ -14,6 +14,7 @@ function problemOf(error: Failure): SignInProblem | null {
   if (!error) return null;
   if (error.status === 429) return "tooMany";
   if (error.code?.startsWith("USER_ALREADY_EXISTS")) return "taken";
+  if (error.code === "GAMES_TO_RETURN") return "gamesToReturn";
   if (error.code === "INVALID_EMAIL_OR_PASSWORD") return "wrong";
   return "other";
 }

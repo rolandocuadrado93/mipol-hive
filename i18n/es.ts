@@ -46,7 +46,7 @@ export const es: Dictionary = {
         "Usamos una para mantener tu sesión abierta y otra para recordar tu idioma. Al entrar con Google hay alguna más, que dura unos minutos.",
       ] },
       { title: "Cómo borrarlo", items: [
-        "En Perfil, pulsa «Borrar mi cuenta». Tu nombre, tu email y tus sesiones se borran al momento.",
+        "En Perfil, pulsa «Borrar mi cuenta». Si tienes juegos por devolver, antes la tienda tiene que revisarlos. Tu nombre, tu email y tus sesiones se borran al momento.",
         "Las cuentas de invitado se borran cuando pulsas «Salir de la demo». Si no lo haces, se limpian pasados dos días, cuando llega otro invitado.",
       ] },
     ],
@@ -91,7 +91,7 @@ export const es: Dictionary = {
     orEmail: "o con tu email",
     name: "Nombre", namePlaceholder: "Cómo te llamas",
     passwordHint: "Mínimo 8 caracteres",
-    demoNote: "Esto es una demo. Guardamos tu nombre y tu email para que puedas volver a entrar, y puedes borrar tu cuenta cuando quieras. No uses una contraseña que ya tengas en otro sitio.",
+    demoNote: "Esto es una demo. Guardamos tu nombre y tu email para que puedas volver a entrar, y puedes borrar tu cuenta cuando no te queden juegos por devolver. No uses una contraseña que ya tengas en otro sitio.",
   },
 
   signInProblems: {
@@ -99,6 +99,7 @@ export const es: Dictionary = {
     taken: "Ya hay una cuenta con ese email. Entra con ella.",
     tooMany: "Demasiados intentos. Espera un rato y vuelve a probar.",
     otherMethod: "Ya tienes una cuenta con ese email. Entra con tu contraseña.",
+    gamesToReturn: "Todavía tienes juegos por devolver, así que aún no se puede borrar la cuenta.",
     other: "No hemos podido conectar con tu cuenta. Inténtalo de nuevo en un rato.",
   },
 
@@ -351,7 +352,9 @@ export const es: Dictionary = {
     logout: "Cerrar sesión",
     leave: "Salir de la demo",
     delete: "Borrar mi cuenta",
-    deleteQuestion: "Se borrarán tu cuenta, tu plan y tus juegos. No se puede deshacer.",
+    deleteQuestion: "Se borrarán tu cuenta, tu plan y tu historial. No se puede deshacer.",
+    deleteLater: (n) => `Antes devuelve ${n === 1 ? "el juego que tienes" : `los ${n} juegos que tienes`}. Podrás borrar tu cuenta cuando la tienda ${n === 1 ? "lo" : "los"} haya revisado.`,
+    deleteReturn: "Ver mis juegos",
     deleteConfirm: "Sí, borrarla",
     deleteCancel: "Conservar mi cuenta",
   },
