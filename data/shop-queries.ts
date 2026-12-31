@@ -5,16 +5,17 @@ import type { Game, PickupPoint, Plan, Shop } from "@/rules/types";
 type Row = Record<string, unknown>;
 
 /** Runs a query and returns its rows. In production it is Neon; in the tests, a small local PostgreSQL. */
-export type RunQuery = (query: string) => Promise<Row[]>;
+export type RunQuery = (query: string, values?: unknown[]) => Promise<Row[]>;
 
 const PLANS = "select id, name, name_es, max_games, max_weight, price from plans order by max_weight";
 
 const PICKUP_POINTS = "select id, name, name_es, opening_hours, opening_hours_es from pickup_points order by id";
 
-// "catalog" is the view that already counts the free copies. The last three base games are the new arrivals.
+// The last three base games are the new arrivals. $1 is the guest who owns the boxes, or null for the real ones.
 const GAMES = `
   select slug, name, name_es, description, description_es, type, base_game_slug, category,
-         min_players, max_players, min_playtime, max_playtime, min_age, weight, available_copies,
+         min_players, max_players, min_playtime, max_playtime, min_age, weight,
+         (select count(*) from copies c where c.game_id = catalog.id and c.status = 'available' and c.demo_profile_id is not distinct from $1::bigint) as available_copies,
          id in (select id from games where type = 'base' order by created_at desc, id desc limit 3) as is_new
   from catalog
   order by id`;
@@ -53,7 +54,7 @@ const toGame = (row: Row): Game => ({
 });
 
 /** Asks the three questions at the same time and waits for all the answers. */
-export async function readShop(run: RunQuery): Promise<Shop> {
-  const [games, plans, pickupPoints] = await Promise.all([run(GAMES), run(PLANS), run(PICKUP_POINTS)]);
+export async function readShop(run: RunQuery, demoId: string | null = null): Promise<Shop> {
+  const [games, plans, pickupPoints] = await Promise.all([run(GAMES, [demoId]), run(PLANS), run(PICKUP_POINTS)]);
   return { games: games.map(toGame), plans: plans.map(toPlan), pickupPoints: pickupPoints.map(toPickupPoint) };
 }

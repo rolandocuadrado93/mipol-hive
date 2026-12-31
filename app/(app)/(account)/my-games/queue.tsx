@@ -1,18 +1,23 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useOptimistic, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Cover, Slots } from "@/components/game";
 import { Icon } from "@/components/icon";
 import { useShop } from "@/components/shop-provider";
-import { updateAccount } from "@/data/demo-account";
+import { useAction } from "@/components/use-action";
+import { orderQueue, setQueued } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
-import { freeSlots, moveInQueue, nextShipment, planRentals, queuedGames, queueStatus, toggleQueue } from "@/rules/account";
+import { freeSlots, move, nextShipment, planRentals, queuedGames, queueStatus } from "@/rules/account";
 
 const ROW_HEIGHT = 84; // the same as .queue-row in globals.css
 
 export function Queue() {
   const { t, pick, format } = useI18n();
-  const { shop, account, plan } = useShop();
+  const { shop, account: saved, plan } = useShop();
+  const { run, message } = useAction();
+  // The new order shows at once, without waiting for the server. If saving fails, the list goes back to how it was.
+  const [queue, showQueue] = useOptimistic(saved.queue);
+  const account = { ...saved, queue };
   const list = useRef<HTMLUListElement>(null);
   /** While dragging: which row, where the finger started and how far it has moved. */
   const [drag, setDrag] = useState<{ from: number; startY: number; distance: number } | null>(null);
@@ -29,6 +34,15 @@ export function Queue() {
     : games.length === 0 ? t.myGames.addToQueue
     : next.length === 0 ? t.myGames.noneAvailable
     : t.myGames.willSend(format.list(next.map((game) => pick(game.name))));
+
+  const save = (slugs: string[]) => run(() => {
+    showQueue(slugs);
+    return orderQueue(slugs);
+  });
+  const remove = (slug: string) => run(() => {
+    showQueue(queue.filter((one) => one !== slug));
+    return setQueued(slug, false);
+  });
 
   const target = (from: number, distance: number) =>
     Math.max(0, Math.min(games.length - 1, from + Math.round(distance / ROW_HEIGHT)));
@@ -52,7 +66,8 @@ export function Queue() {
       if (drag) setDrag({ ...drag, distance: event.clientY - drag.startY });
     },
     onPointerUp(event: PointerEvent) {
-      if (drag) updateAccount((current) => moveInQueue(current, drag.from, target(drag.from, event.clientY - drag.startY)));
+      const to = drag ? target(drag.from, event.clientY - drag.startY) : 0;
+      if (drag && to !== drag.from) save(move(queue, drag.from, to));
       setDrag(null);
     },
     onPointerCancel: () => setDrag(null),
@@ -60,7 +75,8 @@ export function Queue() {
       const step = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
       if (step === 0) return;
       event.preventDefault();
-      updateAccount((current) => moveInQueue(current, row, row + step));
+      if (row + step < 0 || row + step >= games.length) return;
+      save(move(queue, row, row + step));
       requestAnimationFrame(() => list.current?.querySelectorAll<HTMLElement>(".grip")[row + step]?.focus());
     },
   });
@@ -77,6 +93,7 @@ export function Queue() {
           ? <Link className="button button-primary start" href="/delivery">{t.myGames.sendGames}</Link>
           : <button type="button" className="button button-primary start" disabled>{t.myGames.sendGames}</button>}
       </section>
+      {message}
       {games.length > 1 && <p className="note">{t.myGames.dragHelp}</p>}
       <ul ref={list}>
         {games.map((game, row) => {
@@ -95,7 +112,7 @@ export function Queue() {
                 <span className="status">{t.myGames.status[status]}</span>
               </Link>
               <button type="button" className="link note" aria-label={t.myGames.removeLabel(name)}
-                onClick={() => updateAccount((current) => toggleQueue(current, game.slug))}>{t.myGames.remove}</button>
+                onClick={() => remove(game.slug)}>{t.myGames.remove}</button>
             </li>
           );
         })}

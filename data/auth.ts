@@ -6,7 +6,9 @@ import { anonymous } from "better-auth/plugins";
 import { headers } from "next/headers";
 import { cache } from "react";
 import type { User } from "@/rules/types";
-import { database } from "./database";
+import { setUpGuest } from "./account-queries";
+import { database, transaction } from "./database";
+import { today } from "./today";
 
 const { BETTER_AUTH_SECRET, BETTER_AUTH_URL, VERCEL_PROJECT_PRODUCTION_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
 
@@ -51,7 +53,16 @@ function createAuth(pool: NonNullable<typeof database>) {
           },
           // Better Auth keeps the login in its own tables; everything about the shop hangs from our "profiles".
           after: async (user) => {
-            await pool.query("insert into profiles (auth_id, name, email) values ($1, $2, $3)", [user.id, user.name, user.email]);
+            const isGuest = "isAnonymous" in user && user.isAnonymous === true;
+            await transaction(pool, async (db) => {
+              const { rows } = await db.query(
+                "insert into profiles (auth_id, name, email, is_guest) values ($1, $2, $3, $4) returning id::text as id",
+                [user.id, user.name, user.email, isGuest],
+              );
+              if (isGuest) await setUpGuest(db, String(rows[0].id), today());
+            });
+            // Guests who left without pressing "Leave the demo" are cleaned up when a new one arrives.
+            if (isGuest) await pool.query(`delete from "user" where "isAnonymous" and "createdAt" < now() - interval '2 days'`);
           },
         },
       },
@@ -70,7 +81,9 @@ export function getAuth() {
 /** Who is visiting, or null. The browser cannot fake it: the server checks the session cookie. */
 export const getUser = cache(async (): Promise<User | null> => {
   const session = await getAuth()?.api.getSession({ headers: await headers() });
-  if (!session) return null;
-  const { id, name, email, isAnonymous } = session.user;
-  return isAnonymous ? { id, name: "", email: "", isGuest: true } : { id, name, email, isGuest: false };
+  if (!session || !database) return null;
+  const { rows } = await database.query("select id::text as id, name, email, role, is_guest from profiles where auth_id = $1", [session.user.id]);
+  if (rows.length === 0) return null;
+  const { id: profileId, name, email, role, is_guest: isGuest } = rows[0];
+  return { profileId, name: isGuest ? "" : name, email: isGuest ? "" : email, isGuest, hasDashboard: isGuest || role === "store" };
 });

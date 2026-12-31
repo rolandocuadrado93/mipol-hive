@@ -5,7 +5,6 @@ import { Cover, GameCard, Slots, useGameTexts } from "@/components/game";
 import { HoneycombPattern } from "@/components/hexagon";
 import { Logo } from "@/components/logo";
 import { useShop } from "@/components/shop-provider";
-import { today } from "@/data/demo-account";
 import { useI18n } from "@/i18n/provider";
 import { freeSlots, nextShipment, planRentals } from "@/rules/account";
 import { findGame, weeklyPrice } from "@/rules/catalog";
@@ -46,7 +45,7 @@ function PlanCard() {
 
 export function HomeScreen() {
   const { t, pick, format } = useI18n();
-  const { shop, user } = useShop();
+  const { shop, user, today } = useShop();
   const { meta } = useGameTexts();
   const biggest = shop.plans.reduce((a, b) => (b.maxWeight > a.maxWeight ? b : a));
   const firstName = user?.name.split(/\s+/)[0] ?? "";
@@ -55,7 +54,7 @@ export function HomeScreen() {
     <main className="screen home">
       <div className="mobile-header"><Logo /><BellLink /></div>
       <div className="greeting">
-        <p className="note">{format.fullDay(today())}</p>
+        <p className="note">{format.fullDay(today)}</p>
         <h1 className="title-m">{t.home.hello(firstName)}</h1>
         <PinnedAlerts />
       </div>

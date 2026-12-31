@@ -318,6 +318,10 @@ textarea.field { height: 76px; padding: 10px 16px; resize: none; }
 .comb-left { left: 0; right: round(50% + 590px, 1px); mask-image: url("/honeycomb.svg"), url("/honeycomb-edge-left.svg"); mask-position: right 0 top -52px, right -1px top -52px; }
 /* round() makes the width fit an exact number of cells (80px each), counting from the right side. */
 .comb-right { right: 0; width: calc(round(down, 50% - 216px, 80px) - 44px); mask-image: url("/honeycomb.svg"), url("/honeycomb-edge-right.svg"); mask-position: right -44px top -52px, left -1px top -52px; }
+/* As a page background: the same drawing on both sides, one the mirror of the other, next to the widest content. */
+.comb-fixed { position: fixed; z-index: -1; }
+.comb-fixed.comb-left { right: round(50% + 545px, 1px); }
+.comb-fixed.comb-right { left: round(50% + 545px, 1px); right: 0; width: auto; mask-image: url("/honeycomb.svg"), url("/honeycomb-edge-left.svg"); mask-position: right 0 top -52px, right -1px top -52px; transform: scaleX(-1); }
 .auth { position: relative; overflow: hidden; }
 .auth .back, .auth .logo { position: relative; }
 .auth .logo { margin-top: 44px; }

@@ -1,4 +1,5 @@
 "use client";
+import { HoneycombSides } from "@/components/honeycomb-sides";
 import { LanguageSwitch } from "@/components/language-switch";
 import { BackLink } from "@/components/nav";
 import { useI18n } from "@/i18n/provider";
@@ -7,6 +8,7 @@ export function PrivacyScreen() {
   const { t } = useI18n();
   return (
     <main className="screen medium">
+      <HoneycombSides fixed />
       <div className="row-between"><BackLink href="/">MIPOL HIVE</BackLink><LanguageSwitch /></div>
       <div>
         <h1 className="title-m">{t.privacy.title}</h1>

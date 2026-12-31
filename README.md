@@ -17,7 +17,8 @@ npm run build
 
 ### The database
 
-On an empty PostgreSQL database, run the files in `db/` in order: `01`, `02` and `03`.
+On an empty PostgreSQL database, run the files in `db/` in order: `01`, `02`, `03` and `04`.
+The last line of `04` explains how to give an account the store dashboard.
 Create a file called `.env.local` with the settings below. Git ignores it, so it never reaches GitHub:
 
 ```
@@ -38,7 +39,7 @@ Without `DATABASE_URL`, the app shows the sample games in `data/sample` and nobo
 | `app/` | Pages. Each folder is an address: `app/(app)/catalog` is `/catalog` | Components, rules, texts |
 | `components/` | Pieces shared by several pages | Rules, texts |
 | `rules/` | Business rules: what fits in a plan, what ships next, prices | Nothing else: plain functions |
-| `data/` | The only place that reads or saves data | Rules |
+| `data/` | The only place that reads or saves data. `actions.ts` holds everything a person can change | Rules |
 | `i18n/` | Every text on screen, in English and Spanish | — |
 | `db/` | Database schema and sample data for PostgreSQL | — |
 
@@ -57,8 +58,8 @@ Folders in parentheses, such as `(account)`, group pages and do not appear in th
 - [x] Business rules with tests
 - [x] Catalog, plans and pickup points from Neon (PostgreSQL)
 - [x] Accounts with Better Auth: email, Google and guest
-- [ ] Rentals, queue and returns saved on the server
+- [x] Rentals, queue, returns, alerts and store dashboard on the server
 - [ ] Test payments with Stripe
 - [ ] Game data and covers from BoardGameGeek
 
-Logins live in the database. What each person rents is still saved in their browser.
+Each guest gets their own demo shop: a copy of every box, a customer returning a game and a dashboard. Nothing they do touches the real one.

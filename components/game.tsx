@@ -2,7 +2,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useI18n } from "@/i18n/provider";
-import { copiesLeft, isAtHome } from "@/rules/account";
+import { isAtHome } from "@/rules/account";
 import { findGame, fitsPlan, minimumPlan, planLevel } from "@/rules/catalog";
 import type { Game, Plan } from "@/rules/types";
 import { Hexagon } from "./hexagon";
@@ -94,7 +94,7 @@ export function GameCard({ game, withDetails = false }: { game: Game; withDetail
   const { t, pick } = useI18n();
   const { account } = useShop();
   const texts = useGameTexts();
-  const copies = copiesLeft(account, game);
+  const copies = game.availableCopies;
   return (
     <Link className="game-card" href={`/games/${game.slug}`}>
       <span className="game-card-cover">

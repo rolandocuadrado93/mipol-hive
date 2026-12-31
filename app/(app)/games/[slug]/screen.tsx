@@ -5,9 +5,11 @@ import { Cover, GamePlan, Tag, useGameTexts } from "@/components/game";
 import { Sticker } from "@/components/hexagon";
 import { BackLink } from "@/components/nav";
 import { useShop } from "@/components/shop-provider";
-import { updateAccount } from "@/data/demo-account";
+import { useAction } from "@/components/use-action";
+import { setQueued, setWaiting } from "@/data/actions";
+import { rememberWanted } from "@/data/wanted";
 import { useI18n } from "@/i18n/provider";
-import { canUseQueue, copiesLeft, freeSlots, isAtHome, mainAction, needsBaseGame, toggleQueue, toggleWaitlist } from "@/rules/account";
+import { canUseQueue, freeSlots, isAtHome, mainAction, needsBaseGame } from "@/rules/account";
 import { fitsPlan, minimumPlan, weeklyPrice, weightLabel } from "@/rules/catalog";
 import type { Game } from "@/rules/types";
 
@@ -25,7 +27,7 @@ function usePlanText(game: Game) {
 function useAvailabilityText(game: Game) {
   const { t } = useI18n();
   const { shop, account } = useShop();
-  const copies = copiesLeft(account, game);
+  const copies = game.availableCopies;
   if (isAtHome(account, game.slug)) return t.game.atHome;
   if (copies > 0) return `${t.game.copies(copies)} · ${t.game.readyTomorrow}`;
   if (!canUseQueue(account, shop, game)) return t.game.outNotify;
@@ -39,29 +41,29 @@ export function GameScreen({ game }: { game: Game }) {
   const planText = usePlanText(game);
   const availability = useAvailabilityText(game);
   const router = useRouter();
+  const { isBusy, run, message } = useAction();
 
   const page = `/games/${game.slug}`;
   const action = mainAction(account, shop, game);
   const isQueued = account.queue.includes(game.slug);
-  const showsQueueButton = canUseQueue(account, shop, game) && copiesLeft(account, game) > 0;
+  const showsQueueButton = canUseQueue(account, shop, game) && game.availableCopies > 0;
   const base = game.baseGameSlug;
 
   /** Expansions stop first at the "Do you have the base game?" page. */
   function rentOrQueue(next: "rent" | "queue") {
     if (needsBaseGame(account, game)) router.push(`${page}/base-game?next=${next}`);
     else if (next === "rent") router.push(`${page}/rent`);
-    else updateAccount((current) => toggleQueue(current, game.slug));
+    else run(() => setQueued(game.slug, true));
   }
 
   function runMainAction() {
     if (!user) {
-      const reason = action === "rent" ? "rent" : "notify";
-      updateAccount((current) => ({ ...current, signUp: { ...current.signUp, wantedSlug: game.slug, reason } }));
+      rememberWanted({ slug: game.slug, reason: action === "rent" ? "rent" : "notify" });
       router.push("/register");
     } else if (action === "rent") rentOrQueue("rent");
     else if (action === "add_to_queue") rentOrQueue("queue");
-    else if (action === "remove_from_queue") updateAccount((current) => toggleQueue(current, game.slug));
-    else updateAccount((current) => toggleWaitlist(current, game.slug));
+    else if (action === "remove_from_queue") run(() => setQueued(game.slug, false));
+    else run(() => setWaiting(game.slug, action === "notify"));
   }
 
   return (
@@ -98,6 +100,7 @@ export function GameScreen({ game }: { game: Game }) {
           <p>{t.game.singlePrice(format.money(weeklyPrice(game.weight)))}</p>
         </div>
         <p className="note bold" role="status">{availability}</p>
+        {message}
         <div className="credits">
           {/* Replace with the official logo once it is downloaded from BoardGameGeek. */}
           <a href="https://boardgamegeek.com" target="_blank" rel="noopener">{t.game.bggLogo}<br />Powered by BGG</a>
@@ -105,12 +108,12 @@ export function GameScreen({ game }: { game: Game }) {
         </div>
         <div className="actions">
           {showsQueueButton && (
-            <button type="button" className="button button-secondary" aria-pressed={isQueued}
-              onClick={() => (isQueued ? updateAccount((current) => toggleQueue(current, game.slug)) : rentOrQueue("queue"))}>
+            <button type="button" className="button button-secondary" aria-pressed={isQueued} disabled={isBusy}
+              onClick={() => (isQueued ? run(() => setQueued(game.slug, false)) : rentOrQueue("queue"))}>
               {isQueued ? t.game.inYourQueue : t.game.actions.add_to_queue}
             </button>
           )}
-          <button type="button" className="button button-primary" disabled={action === "at_home"} onClick={runMainAction}>{t.game.actions[action]}</button>
+          <button type="button" className="button button-primary" disabled={isBusy || action === "at_home"} onClick={runMainAction}>{t.game.actions[action]}</button>
         </div>
       </div>
     </main>

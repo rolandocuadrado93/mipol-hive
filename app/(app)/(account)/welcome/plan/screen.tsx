@@ -4,23 +4,22 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { PlanLevel } from "@/components/game";
 import { useShop } from "@/components/shop-provider";
-import { updateAccount } from "@/data/demo-account";
-import { visitor } from "@/data/sample/accounts";
+import { forgetWanted } from "@/data/wanted";
 import { useI18n } from "@/i18n/provider";
 import { findGame, fitsPlan, minimumPlan } from "@/rules/catalog";
 import type { PlanId } from "@/rules/types";
 
-export function ChoosePlanScreen() {
+export function ChoosePlanScreen({ wantedSlug }: { wantedSlug: string | null }) {
   const { t, pick, format } = useI18n();
-  const { shop, user, account } = useShop();
+  const { shop, user } = useShop();
   const router = useRouter();
   const [chosen, setChosen] = useState<PlanId | null>(null);
   const plan = shop.plans.find((one) => one.id === chosen);
-  const wanted = findGame(shop, account.signUp.wantedSlug ?? "");
+  const wanted = findGame(shop, wantedSlug ?? "");
   const firstName = user?.name.split(/\s+/)[0] ?? "";
 
   function continueWithoutPlan() {
-    updateAccount((current) => ({ ...current, signUp: visitor.signUp }));
+    forgetWanted();
     router.push(wanted ? `/games/${wanted.slug}` : "/catalog");
   }
 

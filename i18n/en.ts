@@ -24,11 +24,12 @@ export const en = {
 
   privacy: {
     title: "Privacy",
-    updated: "Last updated: December 30, 2026",
+    updated: "Last updated: December 31, 2026",
     intro: "MIPOL HIVE is a personal portfolio project by Rolando Cuadrado. It is not a real shop. This page explains what it saves about you.",
     sections: [
       { title: "What we save", items: [
         "Your name and email, when you create an account.",
+        "What you do in the shop: your plan, your rentals, your queue and, if you write it, your address.",
         "If you use a password, only a hash of it: a result that lets us check it, but not read it.",
         "If you log in with Google, what Google shares with us: your name, your email, your photo and an identifier. We cannot see anything else in your Google account.",
         "For each open session, the IP address and the type of browser. We also count login attempts by IP address, to stop abuse.",
@@ -38,14 +39,14 @@ export const en = {
       ] },
       { title: "Where it is kept", items: [
         "The accounts are in a Neon database and the website runs on Vercel. Both companies process the data so that the site can work.",
-        "Your plan, your games and your addresses are saved in your own browser.",
+        "Your plan, your games, your queue and your addresses are in that same database.",
       ] },
       { title: "Cookies", items: [
         "We use one to keep you logged in and another to remember your language. During a Google login there are a few more, which last minutes.",
       ] },
       { title: "How to delete it", items: [
         "In Profile, press “Delete my account”. Your name, your email and your sessions are deleted at once.",
-        "Guest accounts are deleted when you press “Leave the demo”.",
+        "Guest accounts are deleted when you press “Leave the demo”. If you do not, they are cleaned up after two days, when another guest arrives.",
       ] },
     ],
     contactTitle: "Questions",
@@ -377,6 +378,11 @@ export const en = {
     saveIssue: "Save and check in",
     issueNote: "The box stays under review and does not go back to the catalog. Nothing is charged automatically.",
     note: "Once confirmed, the copy goes back to the catalog, the slot or deposit is released, and we alert anyone waiting for it.",
+  },
+
+  actionProblems: {
+    notPossible: "That is no longer possible. Someone may have taken the last copy. We have refreshed the page.",
+    other: "It could not be saved. Check your connection and try again.",
   },
 
   problems: {

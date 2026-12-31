@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useGameTexts } from "@/components/game";
 import { HoneycombPattern, Sticker } from "@/components/hexagon";
 import { useShop } from "@/components/shop-provider";
@@ -10,21 +11,24 @@ export function DoneScreen() {
   const { t, pick, format } = useI18n();
   const { shop, account } = useShop();
   const { name } = useGameTexts();
-  const order = account.lastOrder;
-  const point = pickupPointOf(account, shop);
+  // The games come in the address (?games=azul,catan). Only the ones that were really rented are shown.
+  const wanted = useSearchParams().get("games")?.split(",") ?? [];
+  const rentals = account.rentals.filter((rental) => wanted.includes(rental.slug));
+  const [first] = rentals;
+  const point = pickupPointOf(account.delivery, shop);
 
-  const title = !order ? t.done.sticker
-    : order.slugs.length > 1 ? t.done.onTheWay(order.slugs.length)
-    : order.type === "plan" ? t.done.inPlan(name(order.slugs[0]))
-    : t.done.forAWeek(name(order.slugs[0]));
+  const title = !first ? t.done.sticker
+    : rentals.length > 1 ? t.done.onTheWay(rentals.length)
+    : first.type === "plan" ? t.done.inPlan(name(first.slug))
+    : t.done.forAWeek(name(first.slug));
 
   return (
     <main className="screen empty done">
       <HoneycombPattern cell={56} map={[" s#", "a# "]} style={{ position: "absolute", left: -48, bottom: -30 }} />
       <Sticker text={t.done.sticker} size={150} />
       <h1 className="title-m">{title}</h1>
-      <p>{account.deliveryMethod === "home" ? t.done.home : point && t.done.point(pick(point.name))}</p>
-      <p className="soft">{order?.dueOn ? t.done.singleReturn(format.dayAndMonth(order.dueOn)) : t.done.planReturn}</p>
+      <p>{account.delivery.method === "home" ? t.done.home : point && t.done.point(pick(point.name))}</p>
+      <p className="soft">{first?.dueOn ? t.done.singleReturn(format.dayAndMonth(first.dueOn)) : t.done.planReturn}</p>
       <div className="buttons centered">
         <Link className="button button-primary" href="/my-games">{t.done.seeMyGames}</Link>
         <Link className="button button-secondary" href="/catalog">{t.done.keepBrowsing}</Link>

@@ -1,13 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { canDeliver, DeliveryPicker } from "@/components/delivery-picker";
+import { DeliveryPicker, useDelivery } from "@/components/delivery-picker";
 import { BackLink } from "@/components/nav";
 import { Option } from "@/components/option";
 import { useShop } from "@/components/shop-provider";
-import { today, updateAccount } from "@/data/demo-account";
+import { useAction } from "@/components/use-action";
+import { rent, saveDelivery } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
-import { canRent, rentGame } from "@/rules/account";
+import { canDeliver, canRent } from "@/rules/account";
 import { fitsPlan, minimumPlan, rentalTotal, weeklyPrice } from "@/rules/catalog";
 import type { Game, RentalType } from "@/rules/types";
 
@@ -15,6 +16,8 @@ export function RentScreen({ game }: { game: Game }) {
   const { t, pick, format } = useI18n();
   const { shop, account, plan } = useShop();
   const router = useRouter();
+  const { isBusy, run, message } = useAction();
+  const [delivery, setDelivery] = useDelivery();
   const canUsePlan = canRent(account, shop, game, "plan");
   const [chosen, setChosen] = useState<RentalType>("plan");
   const type = canUsePlan ? chosen : "single";
@@ -26,9 +29,8 @@ export function RentScreen({ game }: { game: Game }) {
     : t.rent.noSlots;
 
   function goOn() {
-    if (type === "single") return router.push(`/games/${game.slug}/checkout`);
-    updateAccount((current) => rentGame(current, shop, game.slug, "plan", today()));
-    router.push("/done");
+    if (type === "plan") run(() => rent(game.slug, "plan", delivery), () => router.push(`/done?games=${game.slug}`));
+    else run(() => saveDelivery(delivery), () => router.push(`/games/${game.slug}/checkout`)); // the rental is created when they pay
   }
 
   return (
@@ -42,10 +44,11 @@ export function RentScreen({ game }: { game: Game }) {
         <Option group="type" title={t.game.single} note={t.rent.singleNote} price={format.money(weeklyPrice(game.weight))}
           checked={type === "single"} onChoose={() => setChosen("single")} />
       </fieldset>
-      <DeliveryPicker type={type} />
+      <DeliveryPicker type={type} delivery={delivery} onChange={setDelivery} />
+      {message}
       <div className="actions actions-total">
-        <p><span className="note">{t.payment.total}</span><span className="title-s">{format.money(rentalTotal(game, type, account.deliveryMethod))}</span></p>
-        <button type="button" className="button button-primary" disabled={!canRent(account, shop, game, type) || !canDeliver(account)} onClick={goOn}>
+        <p><span className="note">{t.payment.total}</span><span className="title-s">{format.money(rentalTotal(game, type, delivery.method))}</span></p>
+        <button type="button" className="button button-primary" disabled={isBusy || !canRent(account, shop, game, type) || !canDeliver(delivery)} onClick={goOn}>
           {type === "plan" ? t.rent.confirm : t.rent.goToPayment}
         </button>
       </div>

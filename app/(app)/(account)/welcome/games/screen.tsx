@@ -4,27 +4,28 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Cover, useGameTexts } from "@/components/game";
 import { useShop } from "@/components/shop-provider";
-import { updateAccount } from "@/data/demo-account";
-import { visitor } from "@/data/sample/accounts";
+import { useAction } from "@/components/use-action";
+import { chooseFirstGames } from "@/data/actions";
+import { forgetWanted } from "@/data/wanted";
 import { useI18n } from "@/i18n/provider";
-import { freeSlots, queueFirst, starterGames } from "@/rules/account";
+import { freeSlots, starterGames } from "@/rules/account";
+import type { Wanted } from "@/rules/types";
 
-export function FirstGamesScreen() {
+export function FirstGamesScreen({ wanted }: { wanted: Wanted | null }) {
   const { t, pick } = useI18n();
   const { shop, account } = useShop();
   const { meta } = useGameTexts();
   const router = useRouter();
   const games = starterGames(account, shop);
   // The game they came for is already chosen, if it can be sent.
-  const [chosen, setChosen] = useState<string[]>(() => games.filter((game) => game.slug === account.signUp.wantedSlug).map((game) => game.slug));
+  const [chosen, setChosen] = useState<string[]>(() => games.filter((game) => game.slug === wanted?.slug).map((game) => game.slug));
   const free = freeSlots(account, shop);
 
   const toggle = (slug: string) => setChosen(chosen.includes(slug) ? chosen.filter((one) => one !== slug) : [...chosen, slug]);
 
-  function goOn() {
-    updateAccount((current) => queueFirst(current, chosen));
-    router.push("/delivery");
-  }
+  const { isBusy, run, message } = useAction();
+
+  const goOn = () => run(() => chooseFirstGames(chosen), () => router.push("/delivery"));
 
   return (
     <main className="screen">
@@ -44,11 +45,12 @@ export function FirstGamesScreen() {
           );
         })}
       </div>
+      {message}
       <div className="actions actions-column">
-        <button type="button" className="button button-primary button-large" disabled={chosen.length === 0} onClick={goOn}>
+        <button type="button" className="button button-primary button-large" disabled={isBusy || chosen.length === 0} onClick={goOn}>
           {chosen.length === 0 ? t.firstGames.chooseOne : t.firstGames.continueWith(chosen.length)}
         </button>
-        <Link className="link note" href="/home" onClick={() => updateAccount((current) => ({ ...current, signUp: visitor.signUp }))}>{t.firstGames.notNow}</Link>
+        <Link className="link note" href="/home" onClick={forgetWanted}>{t.firstGames.notNow}</Link>
       </div>
     </main>
   );

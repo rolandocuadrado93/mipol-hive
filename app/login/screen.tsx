@@ -3,21 +3,20 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { FormEvent } from "react";
 import { HoneycombPattern } from "@/components/hexagon";
+import { HoneycombSides } from "@/components/honeycomb-sides";
 import { Logo } from "@/components/logo";
 import { BackLink } from "@/components/nav";
-import { useShop } from "@/components/shop-provider";
 import { GoogleButton, GuestButton, ProblemMessage, useSignIn } from "@/components/sign-in";
 import { signIn } from "@/data/auth-client";
 import { useI18n } from "@/i18n/provider";
+import type { Wanted } from "@/rules/types";
 
-export function LoginScreen({ hasGoogle }: { hasGoogle: boolean }) {
+export function LoginScreen({ hasGoogle, wanted }: { hasGoogle: boolean; wanted: Wanted | null }) {
   const { t } = useI18n();
-  const { user, account } = useShop();
   const { isBusy, problem, run } = useSignIn();
   // Google sends people back here with ?error=... when something fails.
   const googleError = useSearchParams().get("error");
-  const wanted = user ? null : account.signUp.wantedSlug;
-  const goTo = wanted ? `/games/${wanted}` : "/home";
+  const goTo = wanted ? `/games/${wanted.slug}` : "/home";
 
   function logIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); // we send the form ourselves, without reloading the page
@@ -27,6 +26,7 @@ export function LoginScreen({ hasGoogle }: { hasGoogle: boolean }) {
 
   return (
     <main className="screen narrow auth">
+      <HoneycombSides fixed />
       <HoneycombPattern cell={64} map={["  s#", " a#o", "  a "]} style={{ position: "absolute", top: -40, right: -64 }} />
       <BackLink href="/">{t.back}</BackLink>
       <Logo large />

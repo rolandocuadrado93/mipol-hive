@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { canDeliver, DeliveryPicker } from "@/components/delivery-picker";
+import { DeliveryPicker, useDelivery } from "@/components/delivery-picker";
 import { GameRow, useGameTexts } from "@/components/game";
 import { BackLink } from "@/components/nav";
 import { useShop } from "@/components/shop-provider";
-import { updateAccount } from "@/data/demo-account";
+import { useAction } from "@/components/use-action";
+import { sendGames } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
-import { nextShipment, sendQueue } from "@/rules/account";
+import { canDeliver, nextShipment } from "@/rules/account";
 
 /** Sends the first games of the queue. It is also the last step of signing up. */
 export function DeliveryScreen() {
@@ -16,12 +17,11 @@ export function DeliveryScreen() {
   const { meta } = useGameTexts();
   const router = useRouter();
   const games = nextShipment(account, shop);
-  const isSigningUp = account.signUp.isPending;
+  const isSigningUp = !account.hasDeliveryDetails;
+  const [delivery, setDelivery] = useDelivery();
+  const { isBusy, run, message } = useAction();
 
-  function send() {
-    updateAccount((current) => sendQueue(current, shop));
-    router.push("/done");
-  }
+  const send = () => run(() => sendGames(delivery), () => router.push(`/done?games=${games.map((game) => game.slug).join(",")}`));
 
   return (
     <main className="screen narrow">
@@ -32,9 +32,10 @@ export function DeliveryScreen() {
       ) : (
         <>
           <ul className="card">{games.map((game) => <li key={game.slug}><GameRow game={game} note={meta(game)} /></li>)}</ul>
-          <DeliveryPicker type="plan" />
+          <DeliveryPicker type="plan" delivery={delivery} onChange={setDelivery} />
+          {message}
           <div className="actions">
-            <button type="button" className="button button-primary button-large" disabled={!canDeliver(account)} onClick={send}>{t.delivery.send(games.length)}</button>
+            <button type="button" className="button button-primary button-large" disabled={isBusy || !canDeliver(delivery)} onClick={send}>{t.delivery.send(games.length)}</button>
           </div>
         </>
       )}

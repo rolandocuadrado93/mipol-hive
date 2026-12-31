@@ -5,9 +5,10 @@ import { PinnedAlerts } from "@/components/alerts";
 import { Cover, Tag, useGameTexts } from "@/components/game";
 import { SectionHeader } from "@/components/nav";
 import { useShop } from "@/components/shop-provider";
-import { updateAccount } from "@/data/demo-account";
+import { useAction } from "@/components/use-action";
+import { extendRental, requestReturn } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
-import { extendRental, pickupPointOf, requestReturn } from "@/rules/account";
+import { pickupPointOf } from "@/rules/account";
 import { findGame } from "@/rules/catalog";
 import type { Rental } from "@/rules/types";
 import { Queue } from "./queue";
@@ -18,8 +19,9 @@ function RentalCard({ rental }: { rental: Rental }) {
   const { t, pick, format } = useI18n();
   const { shop, account } = useShop();
   const router = useRouter();
+  const { isBusy, run, message } = useAction();
   const game = findGame(shop, rental.slug);
-  const point = pickupPointOf(account, shop);
+  const point = pickupPointOf(account.delivery, shop);
   if (!game) return null;
   const isReturning = rental.returnMethod !== null;
 
@@ -41,12 +43,13 @@ function RentalCard({ rental }: { rental: Rental }) {
       )}
       <div className="buttons">
         {isReturning
-          ? <button type="button" className="button button-secondary" onClick={() => updateAccount((current) => requestReturn(current, rental.slug, null))}>{t.myGames.cancelReturn}</button>
+          ? <button type="button" className="button button-secondary" disabled={isBusy} onClick={() => run(() => requestReturn(rental.slug, null))}>{t.myGames.cancelReturn}</button>
           : <button type="button" className="button button-secondary" onClick={() => router.push(`/my-games/return/${rental.slug}`)}>{t.myGames.return}</button>}
         {rental.type === "single" && !rental.extended && !isReturning && (
-          <button type="button" className="button button-secondary" onClick={() => updateAccount((current) => extendRental(current, rental.slug))}>{t.myGames.extend}</button>
+          <button type="button" className="button button-secondary" disabled={isBusy} onClick={() => run(() => extendRental(rental.slug))}>{t.myGames.extend}</button>
         )}
       </div>
+      {message}
     </li>
   );
 }

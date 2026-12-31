@@ -1,12 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { canDeliver } from "@/components/delivery-picker";
 import { BackLink } from "@/components/nav";
 import { useShop } from "@/components/shop-provider";
 import { TestCard } from "@/components/test-card";
-import { today, updateAccount } from "@/data/demo-account";
+import { useAction } from "@/components/use-action";
+import { rent } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
-import { canRent, rentGame } from "@/rules/account";
+import { canDeliver, canRent } from "@/rules/account";
 import { deliveryPrice, rentalTotal, weeklyPrice } from "@/rules/catalog";
 import type { Game } from "@/rules/types";
 
@@ -14,15 +14,13 @@ export function CheckoutScreen({ game }: { game: Game }) {
   const { t, pick, format } = useI18n();
   const { shop, account } = useShop();
   const router = useRouter();
-  const method = account.deliveryMethod;
+  const { isBusy, run, message } = useAction();
+  const method = account.delivery.method;
   const delivery = deliveryPrice("single", method);
   const total = format.money(rentalTotal(game, "single", method));
 
   // The payment is simulated. With Stripe, the server will create the rental once the payment is confirmed.
-  function pay() {
-    updateAccount((current) => rentGame(current, shop, game.slug, "single", today()));
-    router.push("/done");
-  }
+  const pay = () => run(() => rent(game.slug, "single", null), () => router.push(`/done?games=${game.slug}`));
 
   return (
     <main className="screen narrow">
@@ -35,8 +33,9 @@ export function CheckoutScreen({ game }: { game: Game }) {
       </dl>
       <p className="note">{t.payment.deposit}</p>
       <TestCard />
+      {message}
       <div className="actions">
-        <button type="button" className="button button-primary button-large" disabled={!canRent(account, shop, game, "single") || !canDeliver(account)} onClick={pay}>
+        <button type="button" className="button button-primary button-large" disabled={isBusy || !canRent(account, shop, game, "single") || !canDeliver(account.delivery)} onClick={pay}>
           {t.payment.pay(total)}
         </button>
       </div>

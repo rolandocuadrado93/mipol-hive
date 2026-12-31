@@ -25,11 +25,12 @@ export const es: Dictionary = {
 
   privacy: {
     title: "Privacidad",
-    updated: "Última actualización: 30 de diciembre de 2026",
+    updated: "Última actualización: 31 de diciembre de 2026",
     intro: "MIPOL HIVE es un proyecto personal de portafolio de Rolando Cuadrado. No es una tienda de verdad. Esta página explica qué guarda sobre ti.",
     sections: [
       { title: "Qué guardamos", items: [
         "Tu nombre y tu email, cuando creas una cuenta.",
+        "Lo que haces en la tienda: tu plan, tus alquileres, tu cola y, si la escribes, tu dirección.",
         "Si usas contraseña, solo un hash: un resultado que sirve para comprobarla, pero no para leerla.",
         "Si entras con Google, lo que Google comparte con nosotros: tu nombre, tu email, tu foto y un identificador. No podemos ver nada más de tu cuenta de Google.",
         "De cada sesión abierta, la dirección IP y el tipo de navegador. También contamos los intentos de entrar por dirección IP, para evitar abusos.",
@@ -39,14 +40,14 @@ export const es: Dictionary = {
       ] },
       { title: "Dónde está", items: [
         "Las cuentas están en una base de datos de Neon y la web funciona en Vercel. Las dos empresas tratan los datos para que la web funcione.",
-        "Tu plan, tus juegos y tus direcciones se guardan en tu propio navegador.",
+        "Tu plan, tus juegos, tu cola y tus direcciones están en esa misma base de datos.",
       ] },
       { title: "Cookies", items: [
         "Usamos una para mantener tu sesión abierta y otra para recordar tu idioma. Al entrar con Google hay alguna más, que dura unos minutos.",
       ] },
       { title: "Cómo borrarlo", items: [
         "En Perfil, pulsa «Borrar mi cuenta». Tu nombre, tu email y tus sesiones se borran al momento.",
-        "Las cuentas de invitado se borran cuando pulsas «Salir de la demo».",
+        "Las cuentas de invitado se borran cuando pulsas «Salir de la demo». Si no lo haces, se limpian pasados dos días, cuando llega otro invitado.",
       ] },
     ],
     contactTitle: "Preguntas",
@@ -377,6 +378,11 @@ export const es: Dictionary = {
     saveIssue: "Guardar y recibir",
     issueNote: "La caja queda en revisión y no vuelve al catálogo. No se cobra nada automáticamente.",
     note: "Al confirmar, la copia vuelve al catálogo, se libera el hueco o la fianza y avisamos a quien la espera.",
+  },
+
+  actionProblems: {
+    notPossible: "Eso ya no es posible. Puede que alguien se haya llevado la última copia. Hemos actualizado la página.",
+    other: "No se ha podido guardar. Revisa tu conexión e inténtalo de nuevo.",
   },
 
   problems: {

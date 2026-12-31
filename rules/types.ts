@@ -24,7 +24,7 @@ export type Game = {
   maxPlaytime: number | null;
   minAge: number | null;
   weight: number;
-  /** Boxes on the shelf when the page was loaded. */
+  /** Boxes on the shelf right now. */
   availableCopies: number;
   isNew: boolean;
 };
@@ -56,11 +56,21 @@ export type Rental = {
 export type AlertType = "copy_available" | "slot_free" | "deposit_released" | "new_arrival" | "at_pickup_point";
 export type Alert = { id: string; type: AlertType; slug: string; createdOn: string; isRead: boolean; isPinned: boolean };
 
-/** A return from another customer, waiting on the store dashboard. */
-export type OtherReturn = { slug: string; customer: string; method: Method; daysLate: number };
+/** A box on its way back, waiting on the store dashboard. */
+export type PendingReturn = { id: string; slug: string; customer: string; method: Method; daysLate: number; isMine: boolean };
+
+/** Where the games are delivered. */
+export type DeliveryDetails = { method: Method; pickupPointId: string | null; street: string; postalCode: string; city: string };
 
 /** Who is logged in. Guests have no name or email. */
-export type User = { id: string; name: string; email: string; isGuest: boolean };
+export type User = {
+  profileId: string;
+  name: string;
+  email: string;
+  isGuest: boolean;
+  /** The store sees every return; guests, only those of their own demo shop. */
+  hasDashboard: boolean;
+};
 
 /** What a person has in the shop: plan, games, queue... */
 export type Account = {
@@ -68,20 +78,15 @@ export type Account = {
   isPaused: boolean;
   renewsOn: string | null;
   rentals: Rental[];
+  /** Slugs, in the order they will be sent. */
   queue: string[];
   waitlist: string[];
-  history: { slug: string; returnedOn: string; issue: string | null }[];
+  history: { slug: string; returnedOn: string }[];
   alerts: Alert[];
-  /** The alert shown as a push notification right now. */
-  pushId: string | null;
-  deliveryMethod: Method;
-  pickupPointId: string;
-  address: { street: string; postalCode: string; city: string };
-  /** False until the first delivery, so we know we still have to ask where. */
+  delivery: DeliveryDetails;
+  /** False until they say where to deliver for the first time. */
   hasDeliveryDetails: boolean;
-  /** Copies taken (-) or put back (+) in this demo. */
-  copyChanges: Record<string, number>;
-  otherReturns: OtherReturn[];
-  signUp: { isPending: boolean; wantedSlug: string | null; reason: "rent" | "notify"; chosen: string[] };
-  lastOrder: { slugs: string[]; type: RentalType; dueOn: string | null } | null;
 };
+
+/** The game someone was looking at when we asked them to create an account. */
+export type Wanted = { slug: string; reason: "rent" | "notify" };

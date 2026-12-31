@@ -6,9 +6,10 @@ import { BackLink } from "@/components/nav";
 import { Option } from "@/components/option";
 import { useShop } from "@/components/shop-provider";
 import { NotFoundScreen } from "@/components/state-screens";
-import { updateAccount } from "@/data/demo-account";
+import { useAction } from "@/components/use-action";
+import { requestReturn } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
-import { pickupPointOf, requestReturn } from "@/rules/account";
+import { pickupPointOf } from "@/rules/account";
 import { deliveryPrice } from "@/rules/catalog";
 import type { Game, Method } from "@/rules/types";
 
@@ -16,16 +17,14 @@ export function ReturnScreen({ game }: { game: Game }) {
   const { t, pick, format } = useI18n();
   const { shop, account } = useShop();
   const router = useRouter();
+  const { isBusy, run, message } = useAction();
   const [method, setMethod] = useState<Method>("pickup_point");
   const rental = account.rentals.find((one) => one.slug === game.slug);
-  const point = pickupPointOf(account, shop);
+  const point = pickupPointOf(account.delivery, shop);
   if (!rental) return <NotFoundScreen />;
   const pickupPrice = deliveryPrice(rental.type, "home");
 
-  function request() {
-    updateAccount((current) => requestReturn(current, game.slug, method));
-    router.push("/my-games");
-  }
+  const request = () => run(() => requestReturn(game.slug, method), () => router.push("/my-games"));
 
   return (
     <main className="screen narrow">
@@ -43,7 +42,8 @@ export function ReturnScreen({ game }: { game: Game }) {
         <h2 className="eyebrow">{t.return.next}</h2>
         <p>{rental.type === "plan" ? t.return.nextPlan : t.return.nextSingle}</p>
       </section>
-      <div className="actions"><button type="button" className="button button-primary button-large" onClick={request}>{t.return.request}</button></div>
+      {message}
+      <div className="actions"><button type="button" className="button button-primary button-large" disabled={isBusy} onClick={request}>{t.return.request}</button></div>
     </main>
   );
 }
