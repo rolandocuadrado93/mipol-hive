@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { BellLink, PinnedAlerts } from "@/components/alerts";
+import { DueSoon } from "@/components/due-soon";
 import { Cover, GameCard, Slots, useGameTexts } from "@/components/game";
 import { HoneycombPattern } from "@/components/hexagon";
 import { Logo } from "@/components/logo";
@@ -57,6 +58,7 @@ export function HomeScreen() {
         <p className="note">{format.fullDay(today)}</p>
         <h1 className="title-m">{t.home.hello(firstName)}</h1>
         <PinnedAlerts />
+        <DueSoon />
       </div>
       <PlanCard />
       <section className="arrivals">

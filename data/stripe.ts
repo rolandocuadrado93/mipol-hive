@@ -2,7 +2,7 @@
 import "server-only";
 import Stripe from "stripe";
 import { dictionaries } from "@/i18n/config";
-import { deliveryPrice, depositOf, weeklyPrice } from "@/rules/catalog";
+import { deliveryPrice, depositOf, weeksPrice } from "@/rules/catalog";
 import type { Game, Locale, Method, Plan, PlanId } from "@/rules/types";
 import { siteURL } from "./site";
 import { dayOf } from "./today";
@@ -40,7 +40,10 @@ export async function deleteCustomer(customerId: string) {
 
 // ---------- The payment page ----------
 
-export type Purchase = { kind: "single"; slug: string; method: Method } | { kind: "plan"; planId: PlanId };
+export type Purchase =
+  | { kind: "single"; slug: string; method: Method; weeks: number }
+  | { kind: "extension"; slug: string; weeks: number }
+  | { kind: "plan"; planId: PlanId };
 
 /** What all payment pages have in common. Returns the address of the page. */
 async function openCheckout(customer: string, profileId: string, locale: Locale, purchase: Purchase, cancelTo: string, details: Stripe.Checkout.SessionCreateParams) {
@@ -60,20 +63,32 @@ async function openCheckout(customer: string, profileId: string, locale: Locale,
   return session.url;
 }
 
-export function openRentalCheckout(customer: string, profileId: string, locale: Locale, game: Game, method: Method) {
+/** One line of the receipt. */
+const line = (name: string, euros: number) => ({ quantity: 1, price_data: { currency: "eur", unit_amount: cents(euros), product_data: { name } } });
+
+/** The shortest time Stripe allows is 30 minutes. */
+const inHalfAnHour = () => Math.floor(Date.now() / 1000) + 31 * 60;
+
+export function openRentalCheckout(customer: string, profileId: string, locale: Locale, game: Game, method: Method, weeks: number) {
   const t = dictionaries[locale];
-  const line = (name: string, euros: number) => ({ quantity: 1, price_data: { currency: "eur", unit_amount: cents(euros), product_data: { name } } });
   const delivery = deliveryPrice("single", method);
-  return openCheckout(customer, profileId, locale, { kind: "single", slug: game.slug, method }, `/games/${game.slug}/checkout`, {
+  return openCheckout(customer, profileId, locale, { kind: "single", slug: game.slug, method, weeks }, `/games/${game.slug}/checkout?weeks=${weeks}`, {
     mode: "payment",
     line_items: [
-      line(t.payment.oneWeek(game.name[locale]), weeklyPrice(game.weight)),
+      line(t.payment.rental(game.name[locale], weeks), weeksPrice(game, weeks)),
       ...(delivery > 0 ? [line(t.delivery.home, delivery)] : []),
       line(t.payment.deposit, depositOf(game)),
     ],
-    expires_at: Math.floor(Date.now() / 1000) + 31 * 60, // the shortest Stripe allows is 30 minutes
+    expires_at: inHalfAnHour(),
   });
 }
+
+export const openExtensionCheckout = (customer: string, profileId: string, locale: Locale, game: Game, weeks: number) =>
+  openCheckout(customer, profileId, locale, { kind: "extension", slug: game.slug, weeks }, `/my-games/extend/${game.slug}`, {
+    mode: "payment",
+    line_items: [line(dictionaries[locale].payment.extension(game.name[locale], weeks), weeksPrice(game, weeks))],
+    expires_at: inHalfAnHour(),
+  });
 
 /** Plans need a price saved in Stripe, because they are charged every month. We create it the first time. */
 async function priceOf(plan: Plan) {
@@ -108,7 +123,7 @@ export async function readCheckout(sessionId: string) {
     id: session.id,
     isPaid: session.payment_status === "paid",
     profileId: session.metadata.profileId,
-    purchase: session.metadata as unknown as Purchase,
+    purchase: { ...session.metadata, weeks: Number(session.metadata.weeks ?? 1) } as unknown as Purchase, // Stripe returns everything as text
     paymentId: idOf(session.payment_intent),
     subscriptionId: idOf(session.subscription),
     invoiceId: idOf(session.invoice),

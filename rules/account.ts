@@ -1,7 +1,7 @@
 // Rules about what a person has and can do.
 // They only answer questions. The changes are made on the server, in data/account-queries.ts, which asks these same rules first.
-import { findGame, fitsPlan } from "./catalog";
-import type { Account, DeliveryDetails, Game, PickupPoint, Plan, RentalType, Shop } from "./types";
+import { findGame, fitsPlan, MAX_WEEKS } from "./catalog";
+import type { Account, DeliveryDetails, Game, PickupPoint, Plan, Rental, RentalType, Shop } from "./types";
 
 // ---------- Dates ----------
 
@@ -10,6 +10,9 @@ export function addDays(date: string, days: number) {
   result.setUTCDate(result.getUTCDate() + days);
   return result.toISOString().slice(0, 10);
 }
+
+/** 3 if "to" is three days after "from"; negative if it is before. */
+export const daysBetween = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 
 /** Same day some months later; January 31 becomes February 28 or 29. */
 export function addMonths(date: string, months: number) {
@@ -42,6 +45,20 @@ export function canRent(account: Account, shop: Shop, game: Game, type: RentalTy
   if (type === "single") return true;
   return fitsPlan(currentPlan(account, shop), game) && freeSlots(account, shop) > 0 && !account.isPaused;
 }
+
+/** Why a single rental cannot be extended, or null if it can. On the due date it is still possible. */
+export function extensionProblem(rental: Rental, today: string) {
+  if (!rental.dueOn || rental.returnMethod) return "returning";
+  if (rental.weeks >= MAX_WEEKS) return "max";
+  if (rental.dueOn < today) return "late";
+  return rental.isWaited ? "waited" : null;
+}
+
+/** Single rentals that end in three days or less, or are late. The most urgent first. */
+export const dueSoon = (account: Account, today: string) =>
+  account.rentals
+    .filter((rental): rental is Rental & { dueOn: string } => rental.dueOn !== null && !rental.returnMethod && daysBetween(today, rental.dueOn) <= 3)
+    .sort((a, b) => a.dueOn.localeCompare(b.dueOn));
 
 /** An expansion needs its base game. We warn unless the base game is already at home. */
 export const needsBaseGame = (account: Account, game: Game) =>

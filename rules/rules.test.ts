@@ -3,12 +3,12 @@ import { games } from "@/data/sample/games";
 import { pickupPoints } from "@/data/sample/pickup-points";
 import { plans } from "@/data/sample/plans";
 import { visitor } from "@/data/sample/visitor";
-import { addMonths, canDeleteAccount, canDeliver, canRent, freeSlots, gamesOverLimit, mainAction, move, needsBaseGame, nextShipment, queueStatus, starterGames } from "./account";
-import { depositOf, minimumPlan, planLevel, rentalTotal, searchGames, weeklyPrice } from "./catalog";
+import { addMonths, canDeleteAccount, canDeliver, canRent, daysBetween, dueSoon, extensionProblem, freeSlots, gamesOverLimit, mainAction, move, needsBaseGame, nextShipment, queueStatus, starterGames } from "./account";
+import { amountDue, cheaperPlan, depositOf, minimumPlan, planLevel, rentalTotal, searchGames, weeklyPrice } from "./catalog";
 import type { Account, Rental, RentalType, Shop } from "./types";
 
 const shop: Shop = { games, plans, pickupPoints };
-const rental = (slug: string, type: RentalType = "plan"): Rental => ({ slug, type, dueOn: null, extended: false, returnMethod: null, deposit: 0 });
+const rental = (slug: string, type: RentalType = "plan"): Rental => ({ slug, type, dueOn: null, weeks: 1, isWaited: false, returnMethod: null, deposit: 0 });
 /** A Worker plan with one of its two games at home. */
 const member: Account = { ...visitor, planId: "worker", rentals: [rental("azul")], queue: ["wingspan", "terraforming-mars", "carcassonne"] };
 const game = (slug: string) => games.find((one) => one.slug === slug)!;
@@ -23,9 +23,9 @@ describe("prices and plans", () => {
     expect(depositOf({ ...game("azul"), value: 8 })).toBe(10);
   });
   it("adds home delivery only to single rentals", () => {
-    expect(rentalTotal(game("wingspan"), "single", "home")).toBeCloseTo(9.8);
-    expect(rentalTotal(game("wingspan"), "single", "pickup_point")).toBeCloseTo(5.9);
-    expect(rentalTotal(game("wingspan"), "plan", "home")).toBe(0);
+    expect(rentalTotal(game("wingspan"), "single", "home", 1)).toBeCloseTo(9.8);
+    expect(rentalTotal(game("wingspan"), "single", "pickup_point", 1)).toBeCloseTo(5.9);
+    expect(rentalTotal(game("wingspan"), "plan", "home", 1)).toBe(0);
   });
   it("finds the cheapest plan that includes a game", () => {
     expect(["wingspan", "terraforming-mars", "gloomhaven"].map((slug) => minimumPlan(plans, game(slug)).id)).toEqual(["scout", "worker", "queen"]);
@@ -70,9 +70,36 @@ describe("renting", () => {
     expect(canDeleteAccount(member)).toBe(false);
     expect(canDeleteAccount({ ...member, rentals: [{ ...rental("azul"), returnMethod: "home" }] })).toBe(false); // the store has not checked it
   });
+  it("charges each week, and the delivery only once", () => {
+    expect(rentalTotal(game("catan"), "single", "home", 3)).toBeCloseTo(21.6);
+    expect(amountDue(game("catan"), "single", "pickup_point", 2)).toBeCloseTo(36.8);
+  });
+  it("suggests a plan when the weeks cost more than a month of it", () => {
+    expect(cheaperPlan(plans, game("catan"), 1)).toBeNull();
+    expect(cheaperPlan(plans, game("catan"), 2)?.id).toBe("scout"); // 11.80 against 9.90
+    expect(cheaperPlan(plans, game("gloomhaven"), 3)).toBeNull(); // 23.70 against 27.90
+  });
   it("needs an address only for home delivery", () => {
     expect(canDeliver(visitor.delivery)).toBe(true);
     expect(canDeliver({ ...visitor.delivery, method: "home", street: " " })).toBe(false);
+  });
+});
+
+describe("extending", () => {
+  const single: Rental = { ...rental("catan", "single"), dueOn: "2027-01-15", weeks: 2 };
+  it("is possible until the due date, if nobody waits and there are weeks left", () => {
+    expect(extensionProblem(single, "2027-01-15")).toBeNull();
+    expect(extensionProblem(single, "2027-01-16")).toBe("late");
+    expect(extensionProblem({ ...single, weeks: 4 }, "2027-01-10")).toBe("max");
+    expect(extensionProblem({ ...single, isWaited: true }, "2027-01-10")).toBe("waited");
+    expect(extensionProblem({ ...single, returnMethod: "home" }, "2027-01-10")).toBe("returning");
+  });
+  it("reminds three days before, the most urgent first", () => {
+    const late: Rental = { ...rental("dixit", "single"), dueOn: "2027-01-09" };
+    const account = { ...visitor, rentals: [rental("azul"), single, late] };
+    expect(slugs(dueSoon(account, "2027-01-11"))).toEqual(["dixit"]);
+    expect(slugs(dueSoon(account, "2027-01-12"))).toEqual(["dixit", "catan"]);
+    expect(daysBetween("2027-01-12", "2027-01-09")).toBe(-3);
   });
 });
 

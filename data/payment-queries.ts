@@ -30,7 +30,8 @@ export async function claimPayment(db: Database, sessionId: string, profileId: s
   return (await db.query("select outcome from payments where session_id = $1", [sessionId])).rows[0].outcome as Outcome;
 }
 
-export const rentPaidGame = (context: Context, slug: string, paymentId: string) => rentGame(context, slug, "single", paymentId);
+export const rentPaidGame = (context: Context, slug: string, weeks: number, paymentId: string) =>
+  rentGame(context, slug, "single", { weeks, paymentId });
 
 export type PaidPlan = { id: string; planId: PlanId; status: "active" | "paused" | "cancelled"; renewsOn: string };
 

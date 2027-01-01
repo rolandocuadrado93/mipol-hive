@@ -62,12 +62,12 @@ const toDelivery = (value: DeliveryDetails): DeliveryDetails => ({
 // ---------- Actions ----------
 
 /** Saves where to deliver and rents, in one go. Single rentals paid with Stripe do not pass through here. */
-export async function rent(slug: string, type: RentalType, delivery: DeliveryDetails | null) {
+export async function rent(slug: string, type: RentalType, delivery: DeliveryDetails | null, weeks = 1) {
   if (type !== "plan" && (await getUser())?.paysWithStripe) return "notPossible";
   const problem = await change(async (context) => {
     if (delivery) await queries.saveDelivery(context, toDelivery(delivery));
     const account = delivery ? { ...context.account, delivery: toDelivery(delivery) } : context.account;
-    await queries.rentGame({ ...context, account }, text(slug, 100), oneOf<RentalType>(type, ["single", "plan"]));
+    await queries.rentGame({ ...context, account }, text(slug, 100), oneOf<RentalType>(type, ["single", "plan"]), { weeks });
   });
   if (!problem) (await cookies()).delete(wantedCookie);
   return problem;
@@ -84,7 +84,11 @@ export async function sendGames(delivery: DeliveryDetails) {
 
 export const saveDelivery = async (delivery: DeliveryDetails) => change((context) => queries.saveDelivery(context, toDelivery(delivery)));
 
-export const extendRental = async (slug: string) => change((context) => queries.extendRental(context, text(slug, 100)));
+/** Only for payments that are simulated. With Stripe, see startExtensionPayment. */
+export async function extendRental(slug: string, weeks: number) {
+  if ((await getUser())?.paysWithStripe) return "notPossible";
+  return change((context) => queries.extendRental(context, text(slug, 100), weeks));
+}
 
 export const requestReturn = async (slug: string, method: Method | null) =>
   change((context) => queries.requestReturn(context, text(slug, 100), method === null ? null : toMethod(method)));
@@ -151,12 +155,20 @@ async function openPaymentPage(open: (context: queries.Context, customer: string
 }
 
 /** Nothing is rented yet: that happens when Stripe confirms the payment. See data/payments.ts. */
-export async function startRentalPayment(slug: string) {
+export async function startRentalPayment(slug: string, weeks: number) {
   const locale = await getLocale();
   return openPaymentPage(async ({ shop, account, profileId }, customer) => {
     const game = findGame(shop, text(slug, 100));
-    if (!game || !canRent(account, shop, game, "single") || !canDeliver(account.delivery)) throw new queries.NotPossible();
-    return stripe.openRentalCheckout(customer, profileId, locale, game, account.delivery.method);
+    if (!game || !canRent(account, shop, game, "single") || !canDeliver(account.delivery) || !queries.isWeeks(weeks)) throw new queries.NotPossible();
+    return stripe.openRentalCheckout(customer, profileId, locale, game, account.delivery.method, weeks);
+  });
+}
+
+export async function startExtensionPayment(slug: string, weeks: number) {
+  const locale = await getLocale();
+  return openPaymentPage(async (context, customer) => {
+    const game = queries.checkExtension(context, text(slug, 100), weeks);
+    return stripe.openExtensionCheckout(customer, context.profileId, locale, game, weeks);
   });
 }
 

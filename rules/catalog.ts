@@ -4,6 +4,9 @@ import type { Category, Game, Method, Plan, RentalType, Shop } from "./types";
 
 export const HOME_DELIVERY_PRICE = 3.9;
 
+/** The longest single rental, extensions included. */
+export const MAX_WEEKS = 4;
+
 export const weeklyPrice = (weight: number) => (weight <= 2 ? 3.9 : weight <= 3 ? 5.9 : 7.9);
 
 /** Half of what the box costs, rounded up to the next 5 €, and never less than 10 €. */
@@ -19,6 +22,12 @@ export function minimumPlan(plans: Plan[], game: Game): Plan {
   return sorted.find((plan) => fitsPlan(plan, game)) ?? sorted[sorted.length - 1];
 }
 
+/** The plan to suggest when renting for those weeks costs more than a whole month of it. */
+export function cheaperPlan(plans: Plan[], game: Game, weeks: number): Plan | null {
+  const plan = minimumPlan(plans, game);
+  return fitsPlan(plan, game) && plan.price < weeksPrice(game, weeks) ? plan : null;
+}
+
 /** 1 for the smallest plan, 2 for the next one... It is drawn as filled hexagons. */
 export const planLevel = (plans: Plan[], plan: Plan) =>
   1 + plans.filter((other) => other.maxWeight < plan.maxWeight).length;
@@ -26,12 +35,14 @@ export const planLevel = (plans: Plan[], plan: Plan) =>
 export const deliveryPrice = (type: RentalType, method: Method) =>
   type === "single" && method === "home" ? HOME_DELIVERY_PRICE : 0;
 
-export const rentalTotal = (game: Game, type: RentalType, method: Method) =>
-  type === "plan" ? 0 : weeklyPrice(game.weight) + deliveryPrice(type, method);
+export const weeksPrice = (game: Game, weeks: number) => weeklyPrice(game.weight) * weeks;
+
+export const rentalTotal = (game: Game, type: RentalType, method: Method, weeks: number) =>
+  type === "plan" ? 0 : weeksPrice(game, weeks) + deliveryPrice(type, method);
 
 /** What is paid today: the rental and, if it is a single one, the deposit. */
-export const amountDue = (game: Game, type: RentalType, method: Method) =>
-  rentalTotal(game, type, method) + (type === "single" ? depositOf(game) : 0);
+export const amountDue = (game: Game, type: RentalType, method: Method, weeks: number) =>
+  rentalTotal(game, type, method, weeks) + (type === "single" ? depositOf(game) : 0);
 
 /** What comes back from the deposit. Picking the game up at home is paid from it. */
 export const depositRefund = (deposit: number, returnMethod: Method) => Math.max(0, deposit - deliveryPrice("single", returnMethod));

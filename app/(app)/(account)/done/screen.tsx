@@ -20,7 +20,7 @@ export function DoneScreen() {
   const title = !first ? t.done.sticker
     : rentals.length > 1 ? t.done.onTheWay(rentals.length)
     : first.type === "plan" ? t.done.inPlan(name(first.slug))
-    : t.done.forAWeek(name(first.slug));
+    : t.done.forWeeks(name(first.slug), first.weeks);
 
   return (
     <main className="screen empty done">

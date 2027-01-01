@@ -1,6 +1,6 @@
 // Joins both worlds: what Stripe says and what we write in the database.
 import "server-only";
-import { NotPossible, readAccount, type Context } from "./account-queries";
+import { extendRental, NotPossible, readAccount, type Context } from "./account-queries";
 import { database, transaction } from "./database";
 import { claimPayment, readPayer, rentPaidGame, saveCustomer, startPaidPlan, syncPaidPlan, type Outcome } from "./payment-queries";
 import { readShop } from "./shop-queries";
@@ -39,7 +39,9 @@ export async function completeCheckout(sessionId: string): Promise<{ purchase: s
       const context: Context = { db, profileId, demoId: null, account, shop, today: today() };
       if (purchase.kind === "single" && paymentId) {
         // The delivery they paid for, even if they have changed it in another tab.
-        await rentPaidGame({ ...context, account: { ...account, delivery: { ...account.delivery, method: purchase.method } } }, purchase.slug, paymentId);
+        await rentPaidGame({ ...context, account: { ...account, delivery: { ...account.delivery, method: purchase.method } } }, purchase.slug, purchase.weeks, paymentId);
+      } else if (purchase.kind === "extension") {
+        await extendRental(context, purchase.slug, purchase.weeks, true);
       } else if (purchase.kind === "plan" && subscriptionId) {
         await startPaidPlan(context, await stripe.readSubscription(subscriptionId));
       } else throw new Error(`Unknown purchase in ${checkout.id}`);
@@ -48,7 +50,7 @@ export async function completeCheckout(sessionId: string): Promise<{ purchase: s
     return { purchase, outcome };
   } catch (error) {
     if (!(error instanceof NotPossible)) throw error;
-    // Someone took the last copy while they were paying: all the money goes back.
+    // For example, someone took the last copy while they were paying: all the money goes back.
     await stripe.undoCheckout(checkout);
     await claimPayment(pool, checkout.id, profileId, "refunded");
     return { purchase, outcome: "refunded" };

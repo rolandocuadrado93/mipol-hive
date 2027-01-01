@@ -6,9 +6,9 @@ import { Cover, Tag, useGameTexts } from "@/components/game";
 import { SectionHeader } from "@/components/nav";
 import { useShop } from "@/components/shop-provider";
 import { useAction } from "@/components/use-action";
-import { extendRental, requestReturn } from "@/data/actions";
+import { requestReturn } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
-import { pickupPointOf } from "@/rules/account";
+import { extensionProblem, pickupPointOf } from "@/rules/account";
 import { findGame } from "@/rules/catalog";
 import type { Rental } from "@/rules/types";
 import { Queue } from "./queue";
@@ -17,13 +17,14 @@ const TABS = ["home", "queue", "history"] as const;
 
 function RentalCard({ rental }: { rental: Rental }) {
   const { t, pick, format } = useI18n();
-  const { shop, account } = useShop();
+  const { shop, account, today } = useShop();
   const router = useRouter();
   const { isBusy, run, message } = useAction();
   const game = findGame(shop, rental.slug);
   const point = pickupPointOf(account.delivery, shop);
   if (!game) return null;
   const isReturning = rental.returnMethod !== null;
+  const problem = rental.type === "single" && !isReturning ? extensionProblem(rental, today) : null;
 
   return (
     <li className="card rental">
@@ -45,10 +46,9 @@ function RentalCard({ rental }: { rental: Rental }) {
         {isReturning
           ? <button type="button" className="button button-secondary" disabled={isBusy} onClick={() => run(() => requestReturn(rental.slug, null))}>{t.myGames.cancelReturn}</button>
           : <button type="button" className="button button-secondary" onClick={() => router.push(`/my-games/return/${rental.slug}`)}>{t.myGames.return}</button>}
-        {rental.type === "single" && !rental.extended && !isReturning && (
-          <button type="button" className="button button-secondary" disabled={isBusy} onClick={() => run(() => extendRental(rental.slug))}>{t.myGames.extend}</button>
-        )}
+        {rental.type === "single" && !isReturning && !problem && <Link className="button button-secondary" href={`/my-games/extend/${rental.slug}`}>{t.myGames.extend}</Link>}
       </div>
+      {problem && <p className="note">{t.extend.problems[problem]}</p>}
       {message}
     </li>
   );
@@ -93,12 +93,14 @@ export function MyGamesScreen() {
   const { t } = useI18n();
   const router = useRouter();
   // The open tab lives in the address (?tab=queue), so other pages can link straight to it.
-  const wanted = useSearchParams().get("tab");
+  const search = useSearchParams();
+  const wanted = search.get("tab");
   const tab = TABS.find((one) => one === wanted) ?? "home";
   return (
     <main className="screen medium">
       <SectionHeader title={t.myGames.title} />
       <PinnedAlerts />
+      {search.get("payment") === "refunded" && <p className="pinned" role="status">{t.extend.refunded}</p>}
       <div className="tabs" role="group" aria-label={t.myGames.sections}>
         {TABS.map((one) => (
           <button key={one} type="button" aria-pressed={tab === one} onClick={() => router.replace(`/my-games?tab=${one}`, { scroll: false })}>{t.myGames.tabs[one]}</button>

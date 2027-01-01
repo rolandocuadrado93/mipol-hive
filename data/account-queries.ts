@@ -1,6 +1,6 @@
 // What each person has, in the database. The rules decide what is allowed; here we read it and write it down.
-import { addDays, addMonths, canRent, canUseQueue, currentPlan, gamesOverLimit, nextShipment } from "@/rules/account";
-import { depositOf, depositRefund, findGame, rentalTotal } from "@/rules/catalog";
+import { addDays, addMonths, canRent, canUseQueue, currentPlan, gamesOverLimit, extensionProblem, nextShipment } from "@/rules/account";
+import { depositOf, depositRefund, findGame, MAX_WEEKS, rentalTotal, weeksPrice } from "@/rules/catalog";
 import type { Account, DeliveryDetails, Game, Method, PendingReturn, PlanId, RentalType, Shop } from "@/rules/types";
 
 /** Anything that can run a query: the shared connections, a transaction or the test database. */
@@ -18,11 +18,23 @@ function ensure(condition: unknown): asserts condition {
 
 // ---------- Reading ----------
 
+// Someone else wants the game of rental "r" and there is no copy on the shelf. It counts "Notify me" and the queues of
+// plans that include the game. Guests are alone in their demo shop, so nobody waits for their games.
+const IS_WAITED = `
+  (r.type = 'single' and c.demo_profile_id is null
+    and not exists (select 1 from copies free where free.game_id = g.id and free.status = 'available' and free.demo_profile_id is null)
+    and exists (select 1 from profiles other
+                 where other.id <> r.profile_id and not other.is_guest
+                   and (exists (select 1 from waitlist w where w.profile_id = other.id and w.game_id = g.id)
+                        or exists (select 1 from queue_items q join subscriptions os on os.profile_id = q.profile_id and os.status = 'active'
+                                     join plans op on op.id = os.plan_id
+                                    where q.profile_id = other.id and q.game_id = g.id and op.max_weight >= g.weight))))`;
+
 // One question that brings everything. $1, $2... are filled in by the database, so nobody can sneak in SQL.
 const ACCOUNT = `
   select p.delivery_method, p.pickup_point_id, p.address, p.postal_code, p.city, p.has_delivery_details,
          s.plan_id, s.status, s.renews_on::text as renews_on,
-         (select coalesce(json_agg(json_build_object('slug', g.slug, 'type', r.type, 'dueOn', r.due_on, 'extended', r.extended, 'deposit', r.deposit,
+         (select coalesce(json_agg(json_build_object('slug', g.slug, 'type', r.type, 'dueOn', r.due_on, 'weeks', r.weeks, 'deposit', r.deposit, 'isWaited', ${IS_WAITED},
                                                      'returnMethod', r.return_method) order by r.id), '[]')
             from rentals r join copies c on c.id = r.copy_id join games g on g.id = c.game_id
            where r.profile_id = p.id and r.status not in ('closed', 'cancelled')) as rentals,
@@ -89,8 +101,11 @@ export async function readPendingReturns(db: Database, demoId: string | null, pr
 
 // ---------- Renting ----------
 
+/** Only for single rentals: for how long, and the payment in Stripe if there is one. */
+type SingleDetails = { weeks?: number; paymentId?: string | null };
+
 /** The common part of renting: take one box of each game and clean up the lists. */
-async function takeHome({ db, profileId, demoId, account, today }: Context, games: Game[], type: RentalType, paymentId: string | null = null) {
+async function takeHome({ db, profileId, demoId, account, today }: Context, games: Game[], type: RentalType, { weeks = 1, paymentId = null }: SingleDetails = {}) {
   const { method } = account.delivery;
   for (const game of games) {
     // "for update skip locked": if two people want the last box at the same time, only one gets it.
@@ -104,8 +119,8 @@ async function takeHome({ db, profileId, demoId, account, today }: Context, game
     );
     ensure(rows.length === 1);
     await db.query(
-      `insert into rentals (profile_id, copy_id, type, delivery_method, sent_on, due_on, price, deposit, stripe_payment_id) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      [profileId, rows[0].id, type, method, today, type === "single" ? addDays(today, 7) : null, rentalTotal(game, type, method), type === "single" ? depositOf(game) : 0, paymentId],
+      `insert into rentals (profile_id, copy_id, type, delivery_method, sent_on, due_on, price, deposit, stripe_payment_id, weeks) values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [profileId, rows[0].id, type, method, today, type === "single" ? addDays(today, weeks * 7) : null, rentalTotal(game, type, method, weeks), type === "single" ? depositOf(game) : 0, paymentId, weeks],
     );
   }
   const slugs = games.map((game) => game.slug);
@@ -118,10 +133,10 @@ async function takeHome({ db, profileId, demoId, account, today }: Context, game
   );
 }
 
-export async function rentGame(context: Context, slug: string, type: RentalType, paymentId: string | null = null) {
+export async function rentGame(context: Context, slug: string, type: RentalType, details: SingleDetails = {}) {
   const game = findGame(context.shop, slug);
-  ensure(game && canRent(context.account, context.shop, game, type));
-  await takeHome(context, [game], type, paymentId);
+  ensure(isWeeks(details.weeks ?? 1) && game && canRent(context.account, context.shop, game, type));
+  await takeHome(context, [game], type, details);
 }
 
 /** Nothing ships on its own: the person presses "Send games". */
@@ -132,16 +147,27 @@ export async function sendQueue(context: Context) {
   await context.db.query("update alerts set is_pinned = false where profile_id = $1 and type = 'slot_free'", [context.profileId]);
 }
 
-/** A single rental can be extended by one week, once. */
-export async function extendRental({ db, profileId }: Context, slug: string) {
-  const { rows } = await db.query(
-    `update rentals r set due_on = due_on + 7, extended = true
+export const isWeeks = (weeks: number) => Number.isInteger(weeks) && weeks >= 1 && weeks <= MAX_WEEKS;
+
+/** Checks that a rental can have some more weeks. Throws if it cannot. */
+export function checkExtension({ account, shop, today }: Pick<Context, "account" | "shop" | "today">, slug: string, weeks: number, isPaid = false) {
+  const game = findGame(shop, slug);
+  const rental = account.rentals.find((one) => one.slug === slug);
+  ensure(game && rental && isWeeks(weeks) && rental.weeks + weeks <= MAX_WEEKS);
+  const problem = extensionProblem(rental, today);
+  // It was possible when they went to pay. If someone started waiting, or midnight passed meanwhile, we keep our word.
+  ensure(problem === null || (isPaid && (problem === "waited" || problem === "late")));
+  return game;
+}
+
+export async function extendRental(context: Context, slug: string, weeks: number, isPaid = false) {
+  const game = checkExtension(context, slug, weeks, isPaid);
+  await context.db.query(
+    `update rentals r set due_on = due_on + $3::int * 7, weeks = weeks + $3::int, price = price + $4
        from copies c join games g on g.id = c.game_id
-      where c.id = r.copy_id and r.profile_id = $1 and g.slug = $2 and r.type = 'single' and not r.extended and r.status in ('on_the_way', 'at_home')
-      returning r.id`,
-    [profileId, slug],
+      where c.id = r.copy_id and r.profile_id = $1 and g.slug = $2 and r.status in ('on_the_way', 'at_home')`,
+    [context.profileId, slug, weeks, weeksPrice(game, weeks)],
   );
-  ensure(rows.length === 1);
 }
 
 // ---------- Returning ----------

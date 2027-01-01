@@ -7,29 +7,29 @@ import { useAction } from "@/components/use-action";
 import { rent, startRentalPayment } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
 import { canDeliver, canRent } from "@/rules/account";
-import { deliveryPrice, amountDue, depositOf, weeklyPrice } from "@/rules/catalog";
+import { deliveryPrice, amountDue, depositOf, weeksPrice } from "@/rules/catalog";
 import type { Game } from "@/rules/types";
 
-export function CheckoutScreen({ game }: { game: Game }) {
+export function CheckoutScreen({ game, weeks }: { game: Game; weeks: number }) {
   const { t, pick, format } = useI18n();
   const { shop, user, account } = useShop();
   const router = useRouter();
   const { isBusy, run, pay: payWithStripe, message } = useAction();
   const method = account.delivery.method;
   const delivery = deliveryPrice("single", method);
-  const total = format.money(amountDue(game, "single", method));
+  const total = format.money(amountDue(game, "single", method, weeks));
 
   // With Stripe, the server creates the rental once the payment is confirmed. Guests only pretend to pay.
   const pay = () => user?.paysWithStripe
-    ? payWithStripe(() => startRentalPayment(game.slug))
-    : run(() => rent(game.slug, "single", null), () => router.push(`/done?games=${game.slug}`));
+    ? payWithStripe(() => startRentalPayment(game.slug, weeks))
+    : run(() => rent(game.slug, "single", null, weeks), () => router.push(`/done?games=${game.slug}`));
 
   return (
     <main className="screen narrow">
       <BackLink href={`/games/${game.slug}/rent`}>{t.back}</BackLink>
       <h1 className="title-m">{t.payment.title}</h1>
       <dl className="card receipt">
-        <div><dt>{t.payment.oneWeek(pick(game.name))}</dt><dd className="strong">{format.money(weeklyPrice(game.weight))}</dd></div>
+        <div><dt>{t.payment.rental(pick(game.name), weeks)}</dt><dd className="strong">{format.money(weeksPrice(game, weeks))}</dd></div>
         <div><dt>{method === "home" ? t.delivery.home : t.delivery.pickupPoint}</dt><dd className="strong">{delivery ? format.money(delivery) : t.free}</dd></div>
         <div><dt>{t.payment.deposit}</dt><dd className="strong">{format.money(depositOf(game))}</dd></div>
         <div><dt className="strong">{t.payment.total}</dt><dd className="title-s">{total}</dd></div>

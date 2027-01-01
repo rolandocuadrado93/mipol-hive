@@ -10,7 +10,8 @@ async function nextPage(sessionId: string) {
     if (!result) return "/home";
     const { purchase, outcome } = result;
     if (purchase.kind === "plan") return outcome === "done" ? "/welcome/games" : outcome === "unpaid" ? `/welcome/payment?plan=${purchase.planId}` : "/profile";
-    if (outcome === "unpaid") return `/games/${purchase.slug}/checkout`;
+    if (purchase.kind === "extension") return outcome === "done" ? "/my-games" : outcome === "unpaid" ? `/my-games/extend/${purchase.slug}` : "/my-games?payment=refunded";
+    if (outcome === "unpaid") return `/games/${purchase.slug}/checkout?weeks=${purchase.weeks}`;
     return outcome === "done" ? `/done?games=${purchase.slug}` : `/games/${purchase.slug}?payment=refunded`;
   } catch (error) {
     console.error(error);

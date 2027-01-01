@@ -52,7 +52,10 @@ export type Rental = {
   type: RentalType;
   /** Only single rentals have a due date. */
   dueOn: string | null;
-  extended: boolean;
+  /** Weeks paid so far, extensions included. Only for single rentals. */
+  weeks: number;
+  /** Someone wants this game and there is no copy left for them. */
+  isWaited: boolean;
   /** Set once the person has asked to return it. */
   returnMethod: Method | null;
   /** 0 with a plan. */

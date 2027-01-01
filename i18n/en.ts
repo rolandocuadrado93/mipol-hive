@@ -17,8 +17,10 @@ export const en = {
     privacy: "Privacy",
     login: "Log in", register: "Create account", home: "Home", catalog: "Catalog", myGames: "My games",
     profile: "Profile", alerts: "Alerts", addresses: "Addresses", plan: "Choose a plan", payment: "Payment",
-    firstGames: "First games", delivery: "Delivery", return: "Return", store: "Store dashboard", done: "Done", rent: "Rent",
+    firstGames: "First games", delivery: "Delivery", return: "Return", store: "Store dashboard", done: "Done", rent: "Rent", extend: "Extend",
   },
+
+  weeks: (n: number) => (n === 1 ? "1 week" : `${n} weeks`),
 
   nav: { label: "Sections", home: "Home", catalog: "Catalog", myGames: "My games", profile: "Profile" },
 
@@ -132,7 +134,8 @@ export const en = {
     testCard: "Test card •••• 4242",
     notCharged: "Nothing is really charged",
     pay: (price: string) => `Pay ${price}`,
-    oneWeek: (game: string) => `${game} · 1 week`,
+    rental: (game: string, weeks: number) => `${game} · ${weeks === 1 ? "1 week" : `${weeks} weeks`}`,
+    extension: (game: string, weeks: number) => `${game} · ${weeks === 1 ? "1 more week" : `${weeks} more weeks`}`,
     total: "Total",
     deposit: "Refundable deposit",
     depositNote: "You get the deposit back when you return the game with all its pieces.",
@@ -246,7 +249,10 @@ export const en = {
     pausedNow: "Your plan is paused",
     needs: (plan: string) => `This game needs ${plan}`,
     noSlots: "No free slots in your plan",
-    singleNote: (deposit: string) => `1 week · ${deposit} deposit, refunded when you return it`,
+    singleNote: (deposit: string) => `1 to 4 weeks · ${deposit} deposit, refunded when you return it`,
+    howLong: "How many weeks?",
+    cheaper: (plan: string, price: string) => `With ${plan} you could have it for ${price} a month.`,
+    seePlan: "See the plan",
     confirm: "Confirm",
     goToPayment: "Go to payment",
   },
@@ -270,13 +276,34 @@ export const en = {
     sticker: "Done!",
     onTheWay: (n: number) => (n === 1 ? "Your game is on its way" : `Your ${n} games are on their way`),
     inPlan: (game: string) => `${game} is now in your plan`,
-    forAWeek: (game: string) => `${game} is yours for a week`,
+    forWeeks: (game: string, weeks: number) => `${game} is yours for ${weeks === 1 ? "a week" : `${weeks} weeks`}`,
     home: "It will reach your home in 24–48 h.",
     point: (point: string) => `Pick it up tomorrow from 5:00 pm at ${point}.`,
     planReturn: "No return date. When we get one back, you can request the next game in your queue.",
     singleReturn: (date: string) => `Return it by ${date}, or extend the rental from My games.`,
     seeMyGames: "See my games",
     keepBrowsing: "Keep browsing",
+  },
+
+  extend: {
+    title: (game: string) => `Extend ${game}`,
+    howMany: "How many more weeks?",
+    limit: (max: number) => `A rental can last ${max} weeks in total.`,
+    newDate: "New return date",
+    problems: {
+      returning: "You have already asked to return it.",
+      max: "You have reached the 4-week limit, so it can't be extended again.",
+      late: "The return date has passed, so it can't be extended.",
+      waited: "Someone is waiting for this game and there are no copies left, so it can't be extended.",
+    },
+    refunded: "The rental could not be extended. We've refunded your money.",
+  },
+
+  due: {
+    title: (game: string, days: number) =>
+      days < 0 ? `${game} is late` : days === 0 ? `${game}: today is the last day` : days === 1 ? `${game}: 1 day left` : `${game}: ${days} days left`,
+    until: (date: string) => `Return it by ${date}, or keep it a little longer.`,
+    late: (date: string) => `You had to return it by ${date}. Please bring it back as soon as you can.`,
   },
 
   myGames: {
@@ -292,7 +319,7 @@ export const en = {
     dropOff: (point: string) => `Drop it off at ${point}.`,
     slotAfterCheck: "Your slot is released once we check it.",
     depositAfterCheck: "We'll refund your deposit once we check it.",
-    return: "Return", cancelReturn: "Cancel return", extend: "Extend 1 week",
+    return: "Return", cancelReturn: "Cancel return", extend: "Extend",
     noQueue: "The queue comes with a plan. If a game is out of stock, press “Notify me” on its page.",
     available: (free: number, max: number) => `Available: ${free}/${max}`,
     noSlots: "No free slots. Return a game to request another.",

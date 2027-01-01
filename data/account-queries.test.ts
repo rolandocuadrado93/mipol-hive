@@ -103,15 +103,48 @@ describe("a member", () => {
     expect((await accountOf(ana)).queue).toEqual(["carcassonne", "wingspan", "terraforming-mars"]);
   });
 
-  it("extends a single rental once, and pays the right price", async () => {
+  it("rents for several weeks and pays for the extra ones, up to four", async () => {
     const ana = await join("ana");
     await queries.saveDelivery({ db, profileId: ana.id }, HOME);
+    await act(ana, (context) => queries.rentGame(context, "wingspan", "single", { weeks: 2 }));
+    const read = async () => (await db.query("select price::float as price, deposit::float as deposit from rentals where profile_id = $1", [ana.id])).rows[0];
+    expect(await read()).toEqual({ price: 15.7, deposit: 30 }); // 2 x 5.90 + 3.90
+    expect((await accountOf(ana)).rentals[0]).toMatchObject({ dueOn: "2027-01-13", weeks: 2 });
+    await expect(act(ana, (context) => queries.extendRental(context, "wingspan", 3))).rejects.toThrow(queries.NotPossible);
+    await act(ana, (context) => queries.extendRental(context, "wingspan", 2));
+    expect((await accountOf(ana)).rentals[0]).toMatchObject({ dueOn: "2027-01-27", weeks: 4 });
+    expect(await read()).toEqual({ price: 27.5, deposit: 30 });
+    await expect(act(ana, (context) => queries.extendRental(context, "wingspan", 1))).rejects.toThrow(queries.NotPossible);
+  });
+
+  it("does not accept strange numbers of weeks", async () => {
+    const ana = await join("ana");
+    for (const weeks of [0, 5, 1.5, -1]) {
+      await expect(act(ana, (context) => queries.rentGame(context, "catan", "single", { weeks }))).rejects.toThrow(queries.NotPossible);
+    }
+  });
+
+  it("cannot extend a game that someone waits for, unless there are copies left", async () => {
+    const [ana, leo, guest] = [await join("ana"), await join("leo"), await join("guest", true)];
     await act(ana, (context) => queries.rentGame(context, "wingspan", "single"));
-    const { rows } = await db.query("select price::float as price, deposit::float as deposit from rentals where profile_id = $1", [ana.id]);
-    expect(rows).toEqual([{ price: 9.8, deposit: 30 }]);
-    await act(ana, (context) => queries.extendRental(context, "wingspan"));
-    expect((await accountOf(ana)).rentals[0].dueOn).toBe("2027-01-13");
-    await expect(act(ana, (context) => queries.extendRental(context, "wingspan"))).rejects.toThrow(queries.NotPossible);
+    const isWaited = async () => (await accountOf(ana)).rentals[0].isWaited;
+    await act(guest, (context) => queries.setWaiting(context, "wingspan", true));
+    expect(await isWaited()).toBe(false); // guests live in another shop
+    await act(leo, (context) => queries.setWaiting(context, "wingspan", true));
+    expect(await isWaited()).toBe(true);
+    await expect(act(ana, (context) => queries.extendRental(context, "wingspan", 1))).rejects.toThrow(queries.NotPossible);
+    await act(ana, (context) => queries.extendRental(context, "wingspan", 1, true)); // already paid: we keep our word
+    await db.query("insert into copies (game_id) select id from games where slug = 'wingspan'");
+    expect(await isWaited()).toBe(false);
+  });
+
+  it("counts the queue of a plan as waiting only if the plan includes the game", async () => {
+    const [ana, leo] = [await join("ana"), await join("leo")];
+    await act(leo, (context) => queries.changePlan(context, "worker"));
+    await act(leo, (context) => queries.orderQueue(context, ["wingspan", "gloomhaven"]));
+    await act(ana, (context) => queries.rentGame(context, "wingspan", "single"));
+    await act(ana, (context) => queries.rentGame(context, "gloomhaven", "single"));
+    expect((await accountOf(ana)).rentals.map((rental) => rental.isWaited)).toEqual([true, false]);
   });
 
   it("can cancel a return, but not touch the rentals of others", async () => {
@@ -141,7 +174,7 @@ describe("a member", () => {
 describe("payments", () => {
   const ready = async (method: "home" | "pickup_point") => {
     const ana = await join("ana");
-    await act(ana, (context) => payments.rentPaidGame(context, "gloomhaven", "pi_1"));
+    await act(ana, (context) => payments.rentPaidGame(context, "gloomhaven", 1, "pi_1"));
     await act(ana, (context) => queries.requestReturn(context, "gloomhaven", method));
     return ana;
   };
