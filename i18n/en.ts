@@ -24,7 +24,7 @@ export const en = {
 
   privacy: {
     title: "Privacy",
-    updated: "Last updated: December 31, 2026",
+    updated: "Last updated: January 1, 2027",
     intro: "MIPOL HIVE is a personal portfolio project by Rolando Cuadrado. It is not a real shop. This page explains what it saves about you.",
     sections: [
       { title: "What we save", items: [
@@ -40,12 +40,13 @@ export const en = {
       { title: "Where it is kept", items: [
         "The accounts are in a Neon database and the website runs on Vercel. Both companies process the data so that the site can work.",
         "Your plan, your games, your queue and your addresses are in that same database.",
+        "Payments are test payments and go through Stripe, which receives your name, your email and the card you type. We never see or save the card, only a Stripe reference. Guests do not use Stripe.",
       ] },
       { title: "Cookies", items: [
         "We use one to keep you logged in and another to remember your language. During a Google login there are a few more, which last minutes.",
       ] },
       { title: "How to delete it", items: [
-        "In Profile, press “Delete my account”. If you have games to return, the store has to check them in first. Your name, your email and your sessions are deleted at once.",
+        "In Profile, press “Delete my account”. If you have games to return, the store has to check them in first. Your name, your email and your sessions are deleted at once, and so is your customer record in Stripe.",
         "Guest accounts are deleted when you press “Leave the demo”. If you do not, they are cleaned up after two days, when another guest arrives.",
       ] },
     ],
@@ -133,7 +134,10 @@ export const en = {
     pay: (price: string) => `Pay ${price}`,
     oneWeek: (game: string) => `${game} · 1 week`,
     total: "Total",
-    deposit: (deposit: string) => `We also hold a ${deposit} deposit on your card. We release it when you return the game with all its pieces.`,
+    deposit: "Refundable deposit",
+    depositNote: "You get the deposit back when you return the game with all its pieces.",
+    stripeNote: "You pay on the next page. Use this test card, any future date and any CVC. Never use a real card.",
+    refunded: (game: string) => `Someone took the last copy of ${game} while you were paying. We've refunded all your money.`,
   },
 
   firstGames: {
@@ -242,7 +246,7 @@ export const en = {
     pausedNow: "Your plan is paused",
     needs: (plan: string) => `This game needs ${plan}`,
     noSlots: "No free slots in your plan",
-    singleNote: (deposit: string) => `1 week · ${deposit} deposit, released when you return it`,
+    singleNote: (deposit: string) => `1 week · ${deposit} deposit, refunded when you return it`,
     confirm: "Confirm",
     goToPayment: "Go to payment",
   },
@@ -287,7 +291,7 @@ export const en = {
     pickupAtHome: "We'll pick it up from your home.",
     dropOff: (point: string) => `Drop it off at ${point}.`,
     slotAfterCheck: "Your slot is released once we check it.",
-    depositAfterCheck: "Your deposit is released once we check it.",
+    depositAfterCheck: "We'll refund your deposit once we check it.",
     return: "Return", cancelReturn: "Cancel return", extend: "Extend 1 week",
     noQueue: "The queue comes with a plan. If a game is out of stock, press “Notify me” on its page.",
     available: (free: number, max: number) => `Available: ${free}/${max}`,
@@ -314,7 +318,8 @@ export const en = {
     homePickup: "Home pickup", homePickupNote: "We come by in 24–48 h",
     next: "What happens next",
     nextPlan: "When it reaches us, we check that it's complete. Then your slot is released and you can request another game.",
-    nextSingle: (deposit: string) => `When it reaches us, we check that it's complete. Then we release your ${deposit} deposit.`,
+    nextSingle: (deposit: string) => `When it reaches us, we check that it's complete. Then we refund ${deposit} of your deposit.`,
+    pickupFromDeposit: "The pickup is paid from the deposit.",
     request: "Request return",
   },
 
@@ -330,7 +335,8 @@ export const en = {
     copy_available: { title: (game: string) => `${game} is available!`, text: "A copy is back. It isn't reserved.", action: "See game" },
     copyInQueue: "It's in your queue: you can request it now.",
     slot_free: { title: (game: string) => `We've received ${game}`, text: "You now have a free slot in your plan.", action: "See my queue" },
-    deposit_released: { title: (game: string) => `We've received ${game}`, text: "It's complete: we're releasing your deposit.", action: "See history" },
+    deposit_released: { title: (game: string) => `We've received ${game}`, text: "We're refunding your deposit. Your bank may take a few days.", action: "See history" },
+    deposit_kept: { title: (game: string) => `We've received ${game}`, text: "Something was missing or damaged, so the store keeps the deposit.", action: "See history" },
     new_arrival: { title: (game: string) => `New arrival: ${game}`, text: "It's already in the catalog.", action: "See game" },
     at_pickup_point: { title: (game: string) => `${game} is at your pickup point`, text: "Pick it up whenever you like.", action: "See my games" },
   },
@@ -379,8 +385,9 @@ export const en = {
     whatHappened: "What happened",
     example: "Two dice are missing",
     saveIssue: "Save and check in",
-    issueNote: "The box stays under review and does not go back to the catalog. Nothing is charged automatically.",
-    note: "Once confirmed, the copy goes back to the catalog, the slot or deposit is released, and we alert anyone waiting for it.",
+    issueNote: "The box stays under review and does not go back to the catalog.",
+    keepDeposit: (deposit: string) => `Keep the ${deposit} deposit`,
+    note: "Once confirmed, the copy goes back to the catalog, the slot is released or the deposit refunded, and we alert anyone waiting for it.",
   },
 
   actionProblems: {

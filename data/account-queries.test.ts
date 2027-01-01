@@ -2,6 +2,7 @@ import type { PGlite } from "@electric-sql/pglite";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { DeliveryDetails } from "@/rules/types";
 import * as queries from "./account-queries";
+import * as payments from "./payment-queries";
 import { readShop } from "./shop-queries";
 import { createTestDatabase } from "./test-database";
 
@@ -34,9 +35,9 @@ const returnsOf = (person: Person) => queries.readPendingReturns(db, person.demo
 const act = async (person: Person, steps: (context: queries.Context) => Promise<void>) =>
   steps({ db, profileId: person.id, demoId: person.demoId, account: await accountOf(person), shop: await shopOf(person), today: TODAY });
 
-const confirm = async (store: Person, slug: string, issue: string | null = null) => {
+const confirm = async (store: Person, slug: string, issue: string | null = null, keepsDeposit = true) => {
   const pending = (await returnsOf(store)).find((one) => one.slug === slug)!;
-  await queries.confirmReturn({ db, demoId: store.demoId, today: TODAY }, pending.id, issue);
+  return queries.confirmReturn({ db, demoId: store.demoId, today: TODAY }, pending.id, { issue, keepsDeposit });
 };
 
 describe("two people in the same shop", () => {
@@ -70,7 +71,7 @@ describe("two people in the same shop", () => {
     await confirm(leo, "wingspan", "Two dice are missing");
     expect(await copiesOf(leo, "wingspan")).toBe(0);
     expect((await accountOf(leo)).waitlist).toEqual(["wingspan"]);
-    expect((await accountOf(ana)).alerts).toEqual([]);
+    expect((await accountOf(ana)).alerts).toMatchObject([{ type: "deposit_kept" }]);
   });
 
   it("puts the box back on the shelf if the account is deleted", async () => {
@@ -137,6 +138,45 @@ describe("a member", () => {
   });
 });
 
+describe("payments", () => {
+  const ready = async (method: "home" | "pickup_point") => {
+    const ana = await join("ana");
+    await act(ana, (context) => payments.rentPaidGame(context, "gloomhaven", "pi_1"));
+    await act(ana, (context) => queries.requestReturn(context, "gloomhaven", method));
+    return ana;
+  };
+
+  it("gives back the whole deposit", async () => {
+    await ready("pickup_point");
+    expect(await confirm(await join("store"), "gloomhaven")).toEqual({ paymentId: "pi_1", amount: 70 });
+  });
+  it("takes the pickup at home from the deposit", async () => {
+    await ready("home");
+    expect((await confirm(await join("store"), "gloomhaven"))?.amount).toBeCloseTo(66.1);
+  });
+  it("lets the store decide about the deposit when something is wrong", async () => {
+    const ana = await ready("pickup_point");
+    expect(await confirm(await join("store"), "gloomhaven", "A torn card", false)).toEqual({ paymentId: "pi_1", amount: 70 });
+    expect((await accountOf(ana)).alerts).toMatchObject([{ type: "deposit_released" }]);
+  });
+  it("only deals with each payment once", async () => {
+    const ana = await join("ana");
+    expect(await payments.claimPayment(db, "cs_1", ana.id, "done")).toBeNull();
+    expect(await payments.claimPayment(db, "cs_1", ana.id, "refunded")).toBe("done");
+  });
+  it("follows what Stripe says about a plan, but never brings back a cancelled one", async () => {
+    const ana = await join("ana");
+    const paid = { id: "sub_1", planId: "worker", status: "active", renewsOn: "2027-01-30" } as const;
+    await act(ana, (context) => payments.startPaidPlan(context, paid));
+    await expect(act(ana, (context) => payments.startPaidPlan(context, { ...paid, id: "sub_2" }))).rejects.toThrow(queries.NotPossible);
+    await payments.syncPaidPlan(db, { ...paid, status: "paused", renewsOn: "2027-02-28" });
+    expect(await accountOf(ana)).toMatchObject({ planId: "worker", isPaused: true, renewsOn: "2027-02-28" });
+    await payments.syncPaidPlan(db, { ...paid, status: "cancelled" });
+    await payments.syncPaidPlan(db, paid);
+    expect((await accountOf(ana)).planId).toBeNull();
+  });
+});
+
 describe("guests", () => {
   it("have their own boxes and never touch the real shop", async () => {
     const [ana, guest, other] = [await join("ana"), await join("guest", true), await join("other", true)];
@@ -150,7 +190,7 @@ describe("guests", () => {
     expect((await returnsOf(guest)).map((one) => [one.slug, one.customer, one.isMine, one.daysLate])).toEqual([["azul", "", true, 0], ["terraforming-mars", "Lucía Martín", false, 1]]);
     expect(slugs(await returnsOf(other))).toEqual(["terraforming-mars"]);
     const [real] = await returnsOf(ana);
-    await expect(queries.confirmReturn({ db, demoId: guest.demoId, today: TODAY }, real.id, null)).rejects.toThrow(queries.NotPossible);
+    await expect(queries.confirmReturn({ db, demoId: guest.demoId, today: TODAY }, real.id, { issue: null, keepsDeposit: false })).rejects.toThrow(queries.NotPossible);
 
     await confirm(guest, "azul");
     await confirm(guest, "terraforming-mars");

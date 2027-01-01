@@ -5,14 +5,14 @@ import { useShop } from "@/components/shop-provider";
 import { NotFoundScreen } from "@/components/state-screens";
 import { TestCard } from "@/components/test-card";
 import { useAction } from "@/components/use-action";
-import { changePlan } from "@/data/actions";
+import { changePlan, startPlanPayment } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
 import { addMonths } from "@/rules/account";
 
 export function PlanPaymentScreen() {
   const { t, pick, format } = useI18n();
-  const { shop, account, today } = useShop();
-  const { isBusy, run, message } = useAction();
+  const { shop, user, account, today } = useShop();
+  const { isBusy, run, pay: payWithStripe, message } = useAction();
   const router = useRouter();
   const wanted = useSearchParams().get("plan");
   const plan = shop.plans.find((one) => one.id === wanted);
@@ -20,7 +20,9 @@ export function PlanPaymentScreen() {
   const planId = plan.id;
   const price = format.money(plan.price);
 
-  const pay = () => run(() => changePlan(planId), () => router.push("/welcome/games"));
+  const pay = () => user?.paysWithStripe
+    ? payWithStripe(() => startPlanPayment(planId))
+    : run(() => changePlan(planId), () => router.push("/welcome/games"));
 
   return (
     <main className="screen narrow">

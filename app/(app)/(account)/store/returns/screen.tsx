@@ -10,12 +10,13 @@ import { findGame } from "@/rules/catalog";
 import type { PendingReturn } from "@/rules/types";
 
 function ReturnCard({ pending }: { pending: PendingReturn }) {
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const { shop } = useShop();
   const { isBusy, run, message } = useAction();
   const [isComplete, setIsComplete] = useState(false);
   /** null while nobody has reported a problem. */
   const [issue, setIssue] = useState<string | null>(null);
+  const [keepsDeposit, setKeepsDeposit] = useState(false);
   const game = findGame(shop, pending.slug);
   if (!game) return null;
 
@@ -25,7 +26,7 @@ function ReturnCard({ pending }: { pending: PendingReturn }) {
     pending.daysLate > 0 && t.store.late(pending.daysLate),
   ].filter(Boolean).join(" · ");
 
-  const checkIn = (problem: string | null) => run(() => confirmReturn(pending.id, problem));
+  const checkIn = (problem: string | null) => run(() => confirmReturn(pending.id, problem, keepsDeposit));
 
   return (
     <li className="card">
@@ -39,6 +40,12 @@ function ReturnCard({ pending }: { pending: PendingReturn }) {
           <label className="labeled"><span>{t.store.whatHappened}</span>
             <textarea className="field" rows={2} placeholder={t.store.example} value={issue} onChange={(event) => setIssue(event.target.value)} />
           </label>
+          {pending.deposit > 0 && (
+            <label className="check">
+              <input type="checkbox" checked={keepsDeposit} onChange={(event) => setKeepsDeposit(event.target.checked)} />
+              <span>{t.store.keepDeposit(format.money(pending.deposit))}</span>
+            </label>
+          )}
           <button type="button" className="button button-secondary start" disabled={isBusy || !issue.trim()} onClick={() => checkIn(issue.trim())}>{t.store.saveIssue}</button>
           <p className="note">{t.store.issueNote}</p>
         </>

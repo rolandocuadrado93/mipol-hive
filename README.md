@@ -17,7 +17,7 @@ npm run build
 
 ### The database
 
-On an empty PostgreSQL database, run the files in `db/` in order: `01`, `02`, `03`, `04` and `05`.
+On an empty PostgreSQL database, run the files in `db/` in order: `01`, `02`, `03`, `04`, `05` and `06`.
 The last line of `04` explains how to give an account the store dashboard.
 Create a file called `.env.local` with the settings below. Git ignores it, so it never reaches GitHub:
 
@@ -28,6 +28,10 @@ BETTER_AUTH_SECRET=a long random text
 # Optional: "Continue with Google"
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
+
+# Optional: test payments with Stripe. Only test keys work, so the site can never charge real money
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
 ```
 
 Without `DATABASE_URL`, the app shows the sample games in `data/sample` and nobody can log in.
@@ -59,7 +63,7 @@ Folders in parentheses, such as `(account)`, group pages and do not appear in th
 - [x] Catalog, plans and pickup points from Neon (PostgreSQL)
 - [x] Accounts with Better Auth: email, Google and guest
 - [x] Rentals, queue, returns, alerts and store dashboard on the server
-- [ ] Test payments with Stripe
+- [x] Test payments with Stripe: rentals, refundable deposits and monthly plans
 - [ ] Game data and covers from BoardGameGeek
 
 Each guest gets their own demo shop: a copy of every box, a customer returning a game and a dashboard. Nothing they do touches the real one.

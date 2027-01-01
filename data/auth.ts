@@ -9,12 +9,11 @@ import { canDeleteAccount } from "@/rules/account";
 import type { User } from "@/rules/types";
 import { readAccount, setUpGuest } from "./account-queries";
 import { database, transaction } from "./database";
+import { siteURL } from "./site";
+import { deleteCustomer, hasStripe } from "./stripe";
 import { today } from "./today";
 
-const { BETTER_AUTH_SECRET, BETTER_AUTH_URL, VERCEL_PROJECT_PRODUCTION_URL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
-
-/** Our own address. In Vercel it is known without configuring anything. */
-const baseURL = BETTER_AUTH_URL ?? (VERCEL_PROJECT_PRODUCTION_URL ? `https://${VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+const { BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
 
 const google = GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET ? { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET } : null;
 
@@ -25,7 +24,7 @@ function createAuth(pool: NonNullable<typeof database>) {
   return betterAuth({
     database: pool,
     secret: BETTER_AUTH_SECRET,
-    baseURL,
+    baseURL: siteURL,
     emailAndPassword: { enabled: true, minPasswordLength: 8 },
     socialProviders: google ? { google: { ...google, prompt: "select_account" } } : {},
     plugins: [anonymous()], // guests: a real session without email or password
@@ -39,10 +38,12 @@ function createAuth(pool: NonNullable<typeof database>) {
         enabled: true,
         // The profile page already hides the button; this stops anyone who tries it another way.
         beforeDelete: async (user) => {
-          const { rows } = await pool.query("select id::text as id from profiles where auth_id = $1", [user.id]);
-          if (rows.length > 0 && !canDeleteAccount(await readAccount(pool, rows[0].id, today()))) {
+          const { rows } = await pool.query("select id::text as id, stripe_customer_id as customer from profiles where auth_id = $1", [user.id]);
+          if (rows.length === 0) return;
+          if (!canDeleteAccount(await readAccount(pool, rows[0].id, today()))) {
             throw new APIError("CONFLICT", { code: "GAMES_TO_RETURN", message: "There are games to return" });
           }
+          if (rows[0].customer) await deleteCustomer(rows[0].customer); // it also stops the monthly payments
         },
       },
     },
@@ -97,5 +98,5 @@ export const getUser = cache(async (): Promise<User | null> => {
   const { rows } = await database.query("select id::text as id, name, email, role, is_guest from profiles where auth_id = $1", [session.user.id]);
   if (rows.length === 0) return null;
   const { id: profileId, name, email, role, is_guest: isGuest } = rows[0];
-  return { profileId, name: isGuest ? "" : name, email: isGuest ? "" : email, isGuest, hasDashboard: isGuest || role === "store" };
+  return { profileId, name: isGuest ? "" : name, email: isGuest ? "" : email, isGuest, hasDashboard: isGuest || role === "store", paysWithStripe: hasStripe && !isGuest };
 });

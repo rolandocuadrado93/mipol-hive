@@ -9,7 +9,7 @@ import { useAction } from "@/components/use-action";
 import { rent, saveDelivery } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
 import { canDeliver, canRent } from "@/rules/account";
-import { depositOf, fitsPlan, minimumPlan, rentalTotal, weeklyPrice } from "@/rules/catalog";
+import { amountDue, depositOf, fitsPlan, minimumPlan, weeklyPrice } from "@/rules/catalog";
 import type { Game, RentalType } from "@/rules/types";
 
 export function RentScreen({ game }: { game: Game }) {
@@ -47,7 +47,7 @@ export function RentScreen({ game }: { game: Game }) {
       <DeliveryPicker type={type} delivery={delivery} onChange={setDelivery} />
       {message}
       <div className="actions actions-total">
-        <p><span className="note">{t.payment.total}</span><span className="title-s">{format.money(rentalTotal(game, type, delivery.method))}</span></p>
+        <p><span className="note">{t.payment.total}</span><span className="title-s">{format.money(amountDue(game, type, delivery.method))}</span></p>
         <button type="button" className="button button-primary" disabled={isBusy || !canRent(account, shop, game, type) || !canDeliver(delivery)} onClick={goOn}>
           {type === "plan" ? t.rent.confirm : t.rent.goToPayment}
         </button>

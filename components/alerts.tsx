@@ -21,7 +21,7 @@ export function useAlertTexts() {
     const isQueued = plan !== null && account.queue.includes(alert.slug);
     const toQueue = alert.type === "slot_free" || (alert.type === "copy_available" && isQueued);
     const href = toQueue ? "/my-games?tab=queue"
-      : alert.type === "deposit_released" ? "/my-games?tab=history"
+      : alert.type === "deposit_released" || alert.type === "deposit_kept" ? "/my-games?tab=history"
       : alert.type === "at_pickup_point" ? "/my-games"
       : `/games/${alert.slug}`;
     return {

@@ -10,7 +10,7 @@ import { useAction } from "@/components/use-action";
 import { requestReturn } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
 import { pickupPointOf } from "@/rules/account";
-import { deliveryPrice } from "@/rules/catalog";
+import { deliveryPrice, depositRefund } from "@/rules/catalog";
 import type { Game, Method } from "@/rules/types";
 
 export function ReturnScreen({ game }: { game: Game }) {
@@ -40,7 +40,7 @@ export function ReturnScreen({ game }: { game: Game }) {
       </fieldset>
       <section>
         <h2 className="eyebrow">{t.return.next}</h2>
-        <p>{rental.type === "plan" ? t.return.nextPlan : t.return.nextSingle(format.money(rental.deposit))}</p>
+        <p>{rental.type === "plan" ? t.return.nextPlan : t.return.nextSingle(format.money(depositRefund(rental.deposit, method)))}{rental.type === "single" && method === "home" && ` ${t.return.pickupFromDeposit}`}</p>
       </section>
       {message}
       <div className="actions"><button type="button" className="button button-primary button-large" disabled={isBusy} onClick={request}>{t.return.request}</button></div>

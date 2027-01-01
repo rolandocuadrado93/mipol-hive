@@ -57,11 +57,11 @@ export type Rental = {
   deposit: number;
 };
 
-export type AlertType = "copy_available" | "slot_free" | "deposit_released" | "new_arrival" | "at_pickup_point";
+export type AlertType = "copy_available" | "slot_free" | "deposit_released" | "deposit_kept" | "new_arrival" | "at_pickup_point";
 export type Alert = { id: string; type: AlertType; slug: string; createdOn: string; isRead: boolean; isPinned: boolean };
 
 /** A box on its way back, waiting on the store dashboard. */
-export type PendingReturn = { id: string; slug: string; customer: string; method: Method; daysLate: number; isMine: boolean };
+export type PendingReturn = { id: string; slug: string; customer: string; method: Method; daysLate: number; deposit: number; isMine: boolean };
 
 /** Where the games are delivered. */
 export type DeliveryDetails = { method: Method; pickupPointId: string | null; street: string; postalCode: string; city: string };
@@ -74,6 +74,8 @@ export type User = {
   isGuest: boolean;
   /** The store sees every return; guests, only those of their own demo shop. */
   hasDashboard: boolean;
+  /** Guests, or everyone if Stripe is not configured, pay with a button that does nothing. */
+  paysWithStripe: boolean;
 };
 
 /** What a person has in the shop: plan, games, queue... */

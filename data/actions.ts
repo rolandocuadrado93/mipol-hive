@@ -3,11 +3,17 @@
 // Nothing that arrives from the browser is trusted: we check who it is, the shape of the data and the rules, every time.
 import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
+import { getLocale } from "@/i18n/server";
+import { canDeliver, canRent, currentPlan } from "@/rules/account";
+import { findGame } from "@/rules/catalog";
 import type { DeliveryDetails, Method, PlanId, RentalType } from "@/rules/types";
 import * as queries from "./account-queries";
 import { getUser } from "./auth";
 import { database, transaction } from "./database";
+import { readSubscriptionId } from "./payment-queries";
+import { customerOf } from "./payments";
 import { demoIdOf, getShop } from "./shop";
+import * as stripe from "./stripe";
 import { today } from "./today";
 import { wantedCookie } from "./wanted";
 
@@ -55,8 +61,9 @@ const toDelivery = (value: DeliveryDetails): DeliveryDetails => ({
 
 // ---------- Actions ----------
 
-/** Saves where to deliver and rents, in one go. */
+/** Saves where to deliver and rents, in one go. Single rentals paid with Stripe do not pass through here. */
 export async function rent(slug: string, type: RentalType, delivery: DeliveryDetails | null) {
+  if (type !== "plan" && (await getUser())?.paysWithStripe) return "notPossible";
   const problem = await change(async (context) => {
     if (delivery) await queries.saveDelivery(context, toDelivery(delivery));
     const account = delivery ? { ...context.account, delivery: toDelivery(delivery) } : context.account;
@@ -83,10 +90,15 @@ export const requestReturn = async (slug: string, method: Method | null) =>
   change((context) => queries.requestReturn(context, text(slug, 100), method === null ? null : toMethod(method)));
 
 /** Only from the dashboard. The query also checks that the box belongs to the shop this person manages. */
-export async function confirmReturn(rentalId: string, issue: string | null) {
+export async function confirmReturn(rentalId: string, issue: string | null, keepsDeposit: boolean) {
   const user = await getUser();
   if (!user?.hasDashboard || !/^\d{1,18}$/.test(rentalId)) return "notPossible" as const;
-  return change((context) => queries.confirmReturn(context, rentalId, issue === null ? null : text(issue, 500) || "-"));
+  return change(async (context) => {
+    const check = { issue: issue === null ? null : text(issue, 500) || "-", keepsDeposit: keepsDeposit === true };
+    const { paymentId, amount } = await queries.confirmReturn(context, rentalId, check);
+    // Last step: if Stripe fails, nothing is saved and the store can try again.
+    if (paymentId && amount > 0) await stripe.refundDeposit(paymentId, amount);
+  });
 }
 
 export const setQueued = async (slug: string, isQueued: boolean) => change((context) => queries.setQueued(context, text(slug, 100), isQueued === true));
@@ -103,10 +115,61 @@ export const chooseFirstGames = async (slugs: string[]) =>
 
 export const setWaiting = async (slug: string, isWaiting: boolean) => change((context) => queries.setWaiting(context, text(slug, 100), isWaiting === true));
 
-export const changePlan = async (planId: PlanId | null) =>
-  change((context) => queries.changePlan(context, planId === null ? null : oneOf<PlanId>(planId, ["scout", "worker", "queen"])));
+/** To start paying for a plan, see startPlanPayment. Pass null to continue without a plan. */
+export async function changePlan(planId: PlanId | null) {
+  const user = await getUser();
+  return change(async (context) => {
+    const wanted = planId === null ? null : oneOf<PlanId>(planId, ["scout", "worker", "queen"]);
+    if (wanted && user?.paysWithStripe && !currentPlan(context.account, context.shop)) throw new queries.NotPossible(); // pay first
+    const subscriptionId = await readSubscriptionId(context.db, context.profileId);
+    await queries.changePlan(context, wanted);
+    const plan = context.shop.plans.find((one) => one.id === wanted);
+    if (subscriptionId) await (plan ? stripe.movePlan(subscriptionId, plan) : stripe.cancelSubscription(subscriptionId));
+  });
+}
 
-export const setPaused = async (isPaused: boolean) => change((context) => queries.setPaused(context, isPaused === true));
+export const setPaused = async (isPaused: boolean) =>
+  change(async (context) => {
+    const subscriptionId = await readSubscriptionId(context.db, context.profileId);
+    await queries.setPaused(context, isPaused === true);
+    if (subscriptionId) await stripe.pauseSubscription(subscriptionId, isPaused === true);
+  });
+
+// ---------- Payments ----------
+
+/** The address of the Stripe page where they pay, or the reason why it could not be opened. */
+export type PaymentPage = { url: string } | { problem: ActionProblem };
+
+async function openPaymentPage(open: (context: queries.Context, customer: string) => Promise<string>): Promise<PaymentPage> {
+  const user = await getUser();
+  if (!user?.paysWithStripe) return { problem: "other" };
+  let url = "";
+  const problem = await change(async (context) => {
+    url = await open(context, await customerOf(context));
+  });
+  return problem ? { problem } : { url };
+}
+
+/** Nothing is rented yet: that happens when Stripe confirms the payment. See data/payments.ts. */
+export async function startRentalPayment(slug: string) {
+  const locale = await getLocale();
+  return openPaymentPage(async ({ shop, account, profileId }, customer) => {
+    const game = findGame(shop, text(slug, 100));
+    if (!game || !canRent(account, shop, game, "single") || !canDeliver(account.delivery)) throw new queries.NotPossible();
+    return stripe.openRentalCheckout(customer, profileId, locale, game, account.delivery.method);
+  });
+}
+
+export async function startPlanPayment(planId: PlanId) {
+  const locale = await getLocale();
+  return openPaymentPage(async ({ shop, account, profileId }, customer) => {
+    const plan = shop.plans.find((one) => one.id === planId);
+    if (!plan || currentPlan(account, shop)) throw new queries.NotPossible();
+    return stripe.openPlanCheckout(customer, profileId, locale, plan);
+  });
+}
+
+// ---------- Alerts ----------
 
 export const readAlert = async (id: string) => change((context) => queries.readAlerts(context, text(id, 20)));
 export const readAllAlerts = async () => change((context) => queries.readAlerts(context, null));

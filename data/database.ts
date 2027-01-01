@@ -9,12 +9,13 @@ const url = process.env.DATABASE_URL;
 export const database = url ? new Pool({ connectionString: url, max: 5, idleTimeoutMillis: 10_000 }) : null;
 
 /** Runs several steps as one: if any of them fails, it is as if none had happened. */
-export async function transaction(pool: Pool, steps: (db: Database) => Promise<void>) {
+export async function transaction<T>(pool: Pool, steps: (db: Database) => Promise<T>) {
   const connection = await pool.connect();
   try {
     await connection.query("begin");
-    await steps(connection);
+    const result = await steps(connection);
     await connection.query("commit");
+    return result;
   } catch (error) {
     await connection.query("rollback");
     throw error;

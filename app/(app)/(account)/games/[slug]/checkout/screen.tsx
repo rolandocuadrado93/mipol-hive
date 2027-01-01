@@ -4,23 +4,25 @@ import { BackLink } from "@/components/nav";
 import { useShop } from "@/components/shop-provider";
 import { TestCard } from "@/components/test-card";
 import { useAction } from "@/components/use-action";
-import { rent } from "@/data/actions";
+import { rent, startRentalPayment } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
 import { canDeliver, canRent } from "@/rules/account";
-import { deliveryPrice, depositOf, rentalTotal, weeklyPrice } from "@/rules/catalog";
+import { deliveryPrice, amountDue, depositOf, weeklyPrice } from "@/rules/catalog";
 import type { Game } from "@/rules/types";
 
 export function CheckoutScreen({ game }: { game: Game }) {
   const { t, pick, format } = useI18n();
-  const { shop, account } = useShop();
+  const { shop, user, account } = useShop();
   const router = useRouter();
-  const { isBusy, run, message } = useAction();
+  const { isBusy, run, pay: payWithStripe, message } = useAction();
   const method = account.delivery.method;
   const delivery = deliveryPrice("single", method);
-  const total = format.money(rentalTotal(game, "single", method));
+  const total = format.money(amountDue(game, "single", method));
 
-  // The payment is simulated. With Stripe, the server will create the rental once the payment is confirmed.
-  const pay = () => run(() => rent(game.slug, "single", null), () => router.push(`/done?games=${game.slug}`));
+  // With Stripe, the server creates the rental once the payment is confirmed. Guests only pretend to pay.
+  const pay = () => user?.paysWithStripe
+    ? payWithStripe(() => startRentalPayment(game.slug))
+    : run(() => rent(game.slug, "single", null), () => router.push(`/done?games=${game.slug}`));
 
   return (
     <main className="screen narrow">
@@ -29,9 +31,10 @@ export function CheckoutScreen({ game }: { game: Game }) {
       <dl className="card receipt">
         <div><dt>{t.payment.oneWeek(pick(game.name))}</dt><dd className="strong">{format.money(weeklyPrice(game.weight))}</dd></div>
         <div><dt>{method === "home" ? t.delivery.home : t.delivery.pickupPoint}</dt><dd className="strong">{delivery ? format.money(delivery) : t.free}</dd></div>
+        <div><dt>{t.payment.deposit}</dt><dd className="strong">{format.money(depositOf(game))}</dd></div>
         <div><dt className="strong">{t.payment.total}</dt><dd className="title-s">{total}</dd></div>
       </dl>
-      <p className="note">{t.payment.deposit(format.money(depositOf(game)))}</p>
+      <p className="note">{t.payment.depositNote}</p>
       <TestCard />
       {message}
       <div className="actions">

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Cover, GamePlan, Tag, useGameTexts } from "@/components/game";
 import { Sticker } from "@/components/hexagon";
 import { BackLink } from "@/components/nav";
@@ -41,6 +41,7 @@ export function GameScreen({ game }: { game: Game }) {
   const planText = usePlanText(game);
   const availability = useAvailabilityText(game);
   const router = useRouter();
+  const wasRefunded = useSearchParams().get("payment") === "refunded";
   const { isBusy, run, message } = useAction();
 
   const page = `/games/${game.slug}`;
@@ -74,6 +75,7 @@ export function GameScreen({ game }: { game: Game }) {
         {game.isNew && <span className="game-sticker"><Sticker text={t.catalog.isNew} size={92} /></span>}
       </div>
       <div className="game-info">
+        {wasRefunded && <p className="pinned" role="status">{t.payment.refunded(pick(game.name))}</p>}
         <div className="buttons">
           <Tag>{t.game.category[game.category]}</Tag>
           <Tag tone="outline">{t.game.weightTag(t.game.weight[weightLabel(game.weight)], format.number(game.weight))}</Tag>

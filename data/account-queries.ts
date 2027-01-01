@@ -1,6 +1,6 @@
 // What each person has, in the database. The rules decide what is allowed; here we read it and write it down.
 import { addDays, addMonths, canRent, canUseQueue, currentPlan, gamesOverLimit, nextShipment } from "@/rules/account";
-import { depositOf, findGame, rentalTotal } from "@/rules/catalog";
+import { depositOf, depositRefund, findGame, rentalTotal } from "@/rules/catalog";
 import type { Account, DeliveryDetails, Game, Method, PendingReturn, PlanId, RentalType, Shop } from "@/rules/types";
 
 /** Anything that can run a query: the shared connections, a transaction or the test database. */
@@ -42,7 +42,7 @@ const ACCOUNT = `
 
 export async function readAccount(db: Database, profileId: string, today: string): Promise<Account> {
   const [row] = (await db.query(ACCOUNT, [profileId])).rows;
-  // Nobody renews the plan in this demo, so we move the date forward ourselves.
+  // Stripe tells us each new date. Plans without Stripe renew on their own, so we move the date forward.
   // Always counting from the original day: the 30th becomes the 28th in February, and the 30th again in March.
   const firstRenewal = row.renews_on as string | null;
   let renewsOn = firstRenewal;
@@ -70,7 +70,7 @@ export async function readAccount(db: Database, profileId: string, today: string
 /** Returns waiting for the store: the real ones, or those of one guest's demo shop. */
 export async function readPendingReturns(db: Database, demoId: string | null, profileId: string, today: string): Promise<PendingReturn[]> {
   const { rows } = await db.query(
-    `select r.id::text as id, g.slug, p.name, p.is_guest, p.id::text as profile_id, r.return_method, greatest(0, $2::date - r.due_on)::int as days_late
+    `select r.id::text as id, g.slug, p.name, p.is_guest, p.id::text as profile_id, r.return_method, r.deposit, greatest(0, $2::date - r.due_on)::int as days_late
        from rentals r join copies c on c.id = r.copy_id join games g on g.id = c.game_id join profiles p on p.id = r.profile_id
       where r.status = 'return_requested' and c.demo_profile_id is not distinct from $1::bigint
       order by r.id`,
@@ -82,6 +82,7 @@ export async function readPendingReturns(db: Database, demoId: string | null, pr
     customer: row.is_guest ? "" : String(row.name),
     method: row.return_method as Method,
     daysLate: Number(row.days_late ?? 0),
+    deposit: Number(row.deposit),
     isMine: row.profile_id === profileId,
   }));
 }
@@ -89,7 +90,7 @@ export async function readPendingReturns(db: Database, demoId: string | null, pr
 // ---------- Renting ----------
 
 /** The common part of renting: take one box of each game and clean up the lists. */
-async function takeHome({ db, profileId, demoId, account, today }: Context, games: Game[], type: RentalType) {
+async function takeHome({ db, profileId, demoId, account, today }: Context, games: Game[], type: RentalType, paymentId: string | null = null) {
   const { method } = account.delivery;
   for (const game of games) {
     // "for update skip locked": if two people want the last box at the same time, only one gets it.
@@ -103,8 +104,8 @@ async function takeHome({ db, profileId, demoId, account, today }: Context, game
     );
     ensure(rows.length === 1);
     await db.query(
-      `insert into rentals (profile_id, copy_id, type, delivery_method, sent_on, due_on, price, deposit) values ($1, $2, $3, $4, $5, $6, $7, $8)`,
-      [profileId, rows[0].id, type, method, today, type === "single" ? addDays(today, 7) : null, rentalTotal(game, type, method), type === "single" ? depositOf(game) : 0],
+      `insert into rentals (profile_id, copy_id, type, delivery_method, sent_on, due_on, price, deposit, stripe_payment_id) values ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+      [profileId, rows[0].id, type, method, today, type === "single" ? addDays(today, 7) : null, rentalTotal(game, type, method), type === "single" ? depositOf(game) : 0, paymentId],
     );
   }
   const slugs = games.map((game) => game.slug);
@@ -117,10 +118,10 @@ async function takeHome({ db, profileId, demoId, account, today }: Context, game
   );
 }
 
-export async function rentGame(context: Context, slug: string, type: RentalType) {
+export async function rentGame(context: Context, slug: string, type: RentalType, paymentId: string | null = null) {
   const game = findGame(context.shop, slug);
   ensure(game && canRent(context.account, context.shop, game, type));
-  await takeHome(context, [game], type);
+  await takeHome(context, [game], type, paymentId);
 }
 
 /** Nothing ships on its own: the person presses "Send games". */
@@ -158,21 +159,30 @@ export async function requestReturn({ db, profileId }: Context, slug: string, me
   await db.query("update copies set status = $2 where id = $1", [rows[0].copy_id, method ? "in_transit" : "rented"]);
 }
 
-/** Step 2: the store checks the box. With an issue, the box does not go back to the shelf. */
-export async function confirmReturn({ db, demoId, today }: Pick<Context, "db" | "demoId" | "today">, rentalId: string, issue: string | null) {
+/** What the store decides. Without an issue, the deposit always goes back. */
+export type Check = { issue: string | null; keepsDeposit: boolean };
+
+/** Step 2: the store checks the box. With an issue, the box does not go back to the shelf. Returns the money to give back, if it was paid with Stripe. */
+export async function confirmReturn({ db, demoId, today }: Pick<Context, "db" | "demoId" | "today">, rentalId: string, { issue, keepsDeposit }: Check) {
   const { rows } = await db.query(
     `update rentals r set status = 'closed', returned_on = $3, issue = $4
        from copies c
       where c.id = r.copy_id and r.id = $1 and r.status = 'return_requested' and c.demo_profile_id is not distinct from $2::bigint
-      returning r.profile_id, r.type, r.copy_id, c.game_id`,
+      returning r.profile_id, r.type, r.copy_id, c.game_id, r.deposit, r.return_method, r.stripe_payment_id`,
     [rentalId, demoId, today, issue],
   );
   ensure(rows.length === 1);
   const { profile_id: owner, type, copy_id: copy, game_id: game } = rows[0];
   await db.query("update copies set status = $2 where id = $1", [copy, issue ? "under_review" : "available"]);
   if (type === "plan") await db.query("insert into alerts (profile_id, game_id, type) values ($1, $2, 'slot_free')", [owner, game]);
-  else if (!issue) await db.query("insert into alerts (profile_id, game_id, type) values ($1, $2, 'deposit_released')", [owner, game]);
-  if (issue) return;
+  const isKept = issue !== null && keepsDeposit;
+  const amount = type === "single" && !isKept ? depositRefund(Number(rows[0].deposit), rows[0].return_method as Method) : 0;
+  if (type === "single") {
+    await db.query("update rentals set deposit_refund = $2 where id = $1", [rentalId, amount]);
+    await db.query("insert into alerts (profile_id, game_id, type) values ($1, $2, $3)", [owner, game, isKept ? "deposit_kept" : "deposit_released"]);
+  }
+  const refund = { paymentId: rows[0].stripe_payment_id as string | null, amount };
+  if (issue) return refund;
 
   // Tell everyone who was waiting for this game: with "Notify me", or in the queue of a plan.
   await db.query(
@@ -189,6 +199,7 @@ export async function confirmReturn({ db, demoId, today }: Pick<Context, "db" | 
       where p.id = w.profile_id and w.game_id = $1 and (case when $2::bigint is null then not p.is_guest else p.id = $2 end)`,
     [game, demoId],
   );
+  return refund;
 }
 
 // ---------- Queue and "Notify me" ----------

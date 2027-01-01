@@ -29,6 +29,13 @@ export const deliveryPrice = (type: RentalType, method: Method) =>
 export const rentalTotal = (game: Game, type: RentalType, method: Method) =>
   type === "plan" ? 0 : weeklyPrice(game.weight) + deliveryPrice(type, method);
 
+/** What is paid today: the rental and, if it is a single one, the deposit. */
+export const amountDue = (game: Game, type: RentalType, method: Method) =>
+  rentalTotal(game, type, method) + (type === "single" ? depositOf(game) : 0);
+
+/** What comes back from the deposit. Picking the game up at home is paid from it. */
+export const depositRefund = (deposit: number, returnMethod: Method) => Math.max(0, deposit - deliveryPrice("single", returnMethod));
+
 export const findGame = (shop: Shop, slug: string) => shop.games.find((game) => game.slug === slug);
 
 export type Filter = "all" | "plan" | Category;

@@ -25,7 +25,7 @@ export const es: Dictionary = {
 
   privacy: {
     title: "Privacidad",
-    updated: "Última actualización: 31 de diciembre de 2026",
+    updated: "Última actualización: 1 de enero de 2027",
     intro: "MIPOL HIVE es un proyecto personal de portafolio de Rolando Cuadrado. No es una tienda de verdad. Esta página explica qué guarda sobre ti.",
     sections: [
       { title: "Qué guardamos", items: [
@@ -41,12 +41,13 @@ export const es: Dictionary = {
       { title: "Dónde está", items: [
         "Las cuentas están en una base de datos de Neon y la web funciona en Vercel. Las dos empresas tratan los datos para que la web funcione.",
         "Tu plan, tus juegos, tu cola y tus direcciones están en esa misma base de datos.",
+        "Los pagos son de prueba y pasan por Stripe, que recibe tu nombre, tu email y la tarjeta que escribas. Nosotros no vemos ni guardamos la tarjeta, solo una referencia de Stripe. Los invitados no usan Stripe.",
       ] },
       { title: "Cookies", items: [
         "Usamos una para mantener tu sesión abierta y otra para recordar tu idioma. Al entrar con Google hay alguna más, que dura unos minutos.",
       ] },
       { title: "Cómo borrarlo", items: [
-        "En Perfil, pulsa «Borrar mi cuenta». Si tienes juegos por devolver, antes la tienda tiene que revisarlos. Tu nombre, tu email y tus sesiones se borran al momento.",
+        "En Perfil, pulsa «Borrar mi cuenta». Si tienes juegos por devolver, antes la tienda tiene que revisarlos. Tu nombre, tu email y tus sesiones se borran al momento, y también tu ficha de cliente en Stripe.",
         "Las cuentas de invitado se borran cuando pulsas «Salir de la demo». Si no lo haces, se limpian pasados dos días, cuando llega otro invitado.",
       ] },
     ],
@@ -134,7 +135,10 @@ export const es: Dictionary = {
     pay: (price) => `Pagar ${price}`,
     oneWeek: (game) => `${game} · 1 semana`,
     total: "Total",
-    deposit: (deposit) => `Además retenemos ${deposit} de fianza en tu tarjeta. Los liberamos cuando nos devuelves el juego con todas sus piezas.`,
+    deposit: "Fianza que te devolvemos",
+    depositNote: "Recuperas la fianza cuando nos devuelves el juego con todas sus piezas.",
+    stripeNote: "Pagas en la página siguiente. Usa esta tarjeta de prueba, cualquier fecha futura y cualquier CVC. No uses una tarjeta real.",
+    refunded: (game) => `Alguien se ha llevado la última copia de ${game} mientras pagabas. Te hemos devuelto todo el dinero.`,
   },
 
   firstGames: {
@@ -243,7 +247,7 @@ export const es: Dictionary = {
     pausedNow: "Tu plan está en pausa",
     needs: (plan) => `Este juego necesita el plan ${plan}`,
     noSlots: "No te quedan huecos en el plan",
-    singleNote: (deposit) => `1 semana · fianza de ${deposit} que se libera al devolverlo`,
+    singleNote: (deposit) => `1 semana · fianza de ${deposit} que recuperas al devolverlo`,
     confirm: "Confirmar",
     goToPayment: "Ir al pago",
   },
@@ -288,7 +292,7 @@ export const es: Dictionary = {
     pickupAtHome: "Pasamos a recogerlo por tu casa.",
     dropOff: (point) => `Déjalo en ${point}.`,
     slotAfterCheck: "El hueco se libera cuando lo revisemos.",
-    depositAfterCheck: "La fianza se libera cuando lo revisemos.",
+    depositAfterCheck: "Te devolvemos la fianza cuando lo revisemos.",
     return: "Devolver", cancelReturn: "Cancelar devolución", extend: "Ampliar 1 semana",
     noQueue: "La cola es para quien tiene plan. Si un juego está agotado, pulsa «Avisarme» en su ficha.",
     available: (free, max) => `Disponible: ${free}/${max}`,
@@ -314,7 +318,8 @@ export const es: Dictionary = {
     homePickup: "Recogida en casa", homePickupNote: "Pasamos en 24–48 h",
     next: "Qué pasa después",
     nextPlan: "Cuando nos llegue, revisamos que esté completo. Entonces se libera tu hueco y puedes pedir otro juego.",
-    nextSingle: (deposit) => `Cuando nos llegue, revisamos que esté completo. Entonces liberamos tu fianza de ${deposit}.`,
+    nextSingle: (deposit) => `Cuando nos llegue, revisamos que esté completo. Entonces te devolvemos ${deposit} de la fianza.`,
+    pickupFromDeposit: "La recogida se paga con la fianza.",
     request: "Pedir devolución",
   },
 
@@ -330,7 +335,8 @@ export const es: Dictionary = {
     copy_available: { title: (game) => `¡${game} está disponible!`, text: "Ha vuelto una copia. No está reservada.", action: "Ver juego" },
     copyInQueue: "Está en tu cola: ya lo puedes pedir.",
     slot_free: { title: (game) => `Hemos recibido ${game}`, text: "Ya tienes un hueco libre en tu plan.", action: "Ver mi cola" },
-    deposit_released: { title: (game) => `Hemos recibido ${game}`, text: "Está completo: liberamos tu fianza.", action: "Ver historial" },
+    deposit_released: { title: (game) => `Hemos recibido ${game}`, text: "Te devolvemos la fianza. Tu banco puede tardar unos días.", action: "Ver historial" },
+    deposit_kept: { title: (game) => `Hemos recibido ${game}`, text: "Faltaba algo o estaba dañado, así que la tienda se queda la fianza.", action: "Ver historial" },
     new_arrival: { title: (game) => `Novedad: ${game}`, text: "Ya está en el catálogo.", action: "Ver juego" },
     at_pickup_point: { title: (game) => `${game} está en tu punto de recogida`, text: "Recógelo cuando quieras.", action: "Ver mis juegos" },
   },
@@ -379,8 +385,9 @@ export const es: Dictionary = {
     whatHappened: "Qué ha pasado",
     example: "Faltan dos dados",
     saveIssue: "Guardar y recibir",
-    issueNote: "La caja queda en revisión y no vuelve al catálogo. No se cobra nada automáticamente.",
-    note: "Al confirmar, la copia vuelve al catálogo, se libera el hueco o la fianza y avisamos a quien la espera.",
+    issueNote: "La caja queda en revisión y no vuelve al catálogo.",
+    keepDeposit: (deposit) => `Quedarse la fianza de ${deposit}`,
+    note: "Al confirmar, la copia vuelve al catálogo, se libera el hueco o se devuelve la fianza, y avisamos a quien la espera.",
   },
 
   actionProblems: {
