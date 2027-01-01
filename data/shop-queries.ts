@@ -13,7 +13,7 @@ const PICKUP_POINTS = "select id, name, name_es, opening_hours, opening_hours_es
 
 // The last three base games are the new arrivals. $1 is the guest who owns the boxes, or null for the real ones.
 const GAMES = `
-  select slug, name, name_es, description, description_es, type, base_game_slug, category,
+  select slug, name, name_es, description, description_es, type, base_game_slug, category, image,
          min_players, max_players, min_playtime, max_playtime, min_age, weight, value,
          (select count(*) from copies c where c.game_id = catalog.id and c.status = 'available' and c.demo_profile_id is not distinct from $1::bigint) as available_copies,
          id in (select id from games where type = 'base' order by created_at desc, id desc limit 3) as is_new
@@ -43,6 +43,7 @@ const toGame = (row: Row): Game => ({
   type: row.type as Game["type"],
   baseGameSlug: row.base_game_slug === null ? null : String(row.base_game_slug),
   category: row.category as Game["category"],
+  image: row.image === null ? null : String(row.image),
   minPlayers: Number(row.min_players),
   maxPlayers: Number(row.max_players),
   minPlaytime: row.min_playtime === null ? null : Number(row.min_playtime),

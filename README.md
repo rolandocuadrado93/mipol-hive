@@ -17,7 +17,7 @@ npm run build
 
 ### The database
 
-On an empty PostgreSQL database, run the files in `db/` in order: `01`, `02`, `03`, `04`, `05` and `06`.
+On an empty PostgreSQL database, run the files in `db/` in order: `01`, `02`, `03`, `04`, `05`, `06` and `07`.
 The last line of `04` explains how to give an account the store dashboard.
 Create a file called `.env.local` with the settings below. Git ignores it, so it never reaches GitHub:
 

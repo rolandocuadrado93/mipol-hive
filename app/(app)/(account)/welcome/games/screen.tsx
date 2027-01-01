@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Cover, useGameTexts } from "@/components/game";
+import { BoxCover, useGameTexts } from "@/components/game";
 import { useShop } from "@/components/shop-provider";
 import { useAction } from "@/components/use-action";
 import { chooseFirstGames } from "@/data/actions";
@@ -36,7 +36,7 @@ export function FirstGamesScreen({ wanted }: { wanted: Wanted | null }) {
           return (
             <button key={game.slug} type="button" className="game-card selectable" aria-pressed={position >= 0} onClick={() => toggle(game.slug)}>
               <span className="game-card-cover">
-                <Cover game={game} size={88} />
+                <BoxCover game={game} size={104} />
                 {position >= 0 && <span className="chosen">{position < free ? t.firstGames.sendingNow : t.firstGames.inQueue}</span>}
               </span>
               <span className="strong">{pick(game.name)}</span>

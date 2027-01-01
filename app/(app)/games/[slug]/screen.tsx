@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Cover, GamePlan, Tag, useGameTexts } from "@/components/game";
+import { BoxCover, GamePlan, Tag, useGameTexts } from "@/components/game";
 import { Sticker } from "@/components/hexagon";
 import { BackLink } from "@/components/nav";
 import { useShop } from "@/components/shop-provider";
@@ -71,7 +71,7 @@ export function GameScreen({ game }: { game: Game }) {
     <main className="game">
       <div className="game-cover">
         <BackLink href="/catalog">{t.catalog.title}</BackLink>
-        <Cover game={game} size={170} />
+        <BoxCover game={game} size={170} />
         {game.isNew && <span className="game-sticker"><Sticker text={t.catalog.isNew} size={92} /></span>}
       </div>
       <div className="game-info">

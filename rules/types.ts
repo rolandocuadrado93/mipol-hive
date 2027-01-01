@@ -17,6 +17,8 @@ export type Game = {
   type: "base" | "expansion";
   baseGameSlug: string | null;
   category: Category;
+  /** The start of its two pictures, such as "/covers/azul". Null while there are none. */
+  image: string | null;
   minPlayers: number;
   maxPlayers: number;
   /** Null when we do not know it. */

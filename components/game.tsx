@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useI18n } from "@/i18n/provider";
@@ -37,13 +38,21 @@ function initialsOf(name: string) {
   return words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2);
 }
 
-/** Temporary cover: initials on the color of the category, until the BoardGameGeek images arrive. */
+/** The front of the box cut into a hexagon. Without a picture, the initials on the color of the category. */
 export function Cover({ game, size }: { game: Game; size: number }) {
   return (
     <Hexagon size={size} tone={COVER_TONE[game.category]}>
-      <span className="initials" style={{ fontSize: Math.round(size * 0.33) }} aria-hidden="true">{initialsOf(game.name.en)}</span>
+      {game.image
+        ? <Image className="cover-front" src={`${game.image}-front.webp`} alt="" fill sizes={`${size}px`} />
+        : <span className="initials" style={{ fontSize: Math.round(size * 0.33) }} aria-hidden="true">{initialsOf(game.name.en)}</span>}
     </Hexagon>
   );
+}
+
+/** The whole box, for the places with room. It fills its container; `size` is for the hexagon that replaces it while there is no picture. */
+export function BoxCover({ game, size }: { game: Game; size: number }) {
+  if (!game.image) return <Cover game={game} size={size} />;
+  return <span className="box-cover"><Image src={`${game.image}.webp`} alt="" fill sizes={`${size * 3}px`} /></span>;
 }
 
 export function Tag({ tone = "soft", children }: { tone?: "soft" | "brand" | "outline"; children: ReactNode }) {
@@ -98,7 +107,7 @@ export function GameCard({ game, withDetails = false }: { game: Game; withDetail
   return (
     <Link className="game-card" href={`/games/${game.slug}`}>
       <span className="game-card-cover">
-        <Cover game={game} size={88} />
+        <BoxCover game={game} size={104} />
         {withDetails && game.isNew && <Tag tone="brand">{t.catalog.isNew}</Tag>}
       </span>
       <span className="strong">{pick(game.name)}</span>
