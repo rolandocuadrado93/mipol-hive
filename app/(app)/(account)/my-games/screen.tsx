@@ -36,6 +36,7 @@ function RentalCard({ rental }: { rental: Rental }) {
         </div>
       </div>
       <p className="note bold">{isReturning ? t.myGames.returning : rental.dueOn ? t.myGames.returnBy(format.dayAndMonth(rental.dueOn)) : t.myGames.noDate}</p>
+      {rental.deposit > 0 && <p className="comes-back">{t.myGames.deposit(format.money(rental.deposit))}</p>}
       {isReturning && (
         <p className="note">
           {rental.returnMethod === "home" ? t.myGames.pickupAtHome : point && t.myGames.dropOff(pick(point.name))}{" "}

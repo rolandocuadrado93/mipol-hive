@@ -177,7 +177,13 @@ a.link:hover, button.link:hover { text-decoration: underline; }
 .receipt > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 0; }
 .receipt > div + div { border-top: 2px solid var(--line); }
 .actions { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: center; gap: 10px; margin: auto -20px 0; padding: 12px 20px calc(18px + env(safe-area-inset-bottom)); border-top: 2px solid var(--line); background: var(--bg); }
-.actions-total { justify-content: space-between; }
+.actions-stack { flex-direction: column; align-items: center; gap: 6px; }
+/* Teal means "money that comes back". */
+.deposit { display: flex; flex-direction: column; gap: 2px; padding: 12px 20px; border-radius: var(--radius-m); background: #d9efea; color: var(--focus); font-size: 15px; line-height: 22px; }
+.deposit .strong { font-size: 17px; color: #0f3d3a; }
+.deposit .strong span:last-child { flex: none; white-space: nowrap; }
+.comes-back { font-size: 15px; line-height: 22px; font-weight: 600; color: var(--focus); }
+.actions-total { justify-content: space-between; align-items: center; }
 .actions-total p { display: flex; flex-direction: column; }
 .narrow { min-height: 100dvh; padding-bottom: 0; }
 .done { position: relative; overflow: hidden; min-height: 100dvh; padding-inline: 28px; }
@@ -394,6 +400,7 @@ textarea.field { height: 76px; padding: 10px 16px; resize: none; }
   .game-cover .box-cover { inset: 72px 48px 44px; }
   .game-info { padding: 0; }
   .actions { position: static; margin: 8px 0 0; padding: 0; border: 0; justify-content: flex-start; }
+  .actions-stack { align-items: flex-start; }
   .actions-total { justify-content: space-between; }
   .done { min-height: calc(100dvh - 72px); max-width: none; justify-content: center; }
 }

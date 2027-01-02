@@ -7,7 +7,7 @@ import { useAction } from "@/components/use-action";
 import { rent, startRentalPayment } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
 import { canDeliver, canRent } from "@/rules/account";
-import { deliveryPrice, amountDue, depositOf, weeksPrice } from "@/rules/catalog";
+import { amountDue, deliveryPrice, depositOf, rentalTotal, weeksPrice } from "@/rules/catalog";
 import type { Game } from "@/rules/types";
 
 export function CheckoutScreen({ game, weeks }: { game: Game; weeks: number }) {
@@ -17,7 +17,10 @@ export function CheckoutScreen({ game, weeks }: { game: Game; weeks: number }) {
   const { isBusy, run, pay: payWithStripe, message } = useAction();
   const method = account.delivery.method;
   const delivery = deliveryPrice("single", method);
-  const total = format.money(amountDue(game, "single", method, weeks));
+  // Three different questions: what it costs, what comes back, and what the card is charged today.
+  const cost = format.money(rentalTotal(game, "single", method, weeks));
+  const deposit = format.money(depositOf(game));
+  const due = format.money(amountDue(game, "single", method, weeks));
 
   // With Stripe, the server creates the rental once the payment is confirmed. Guests only pretend to pay.
   const pay = () => user?.paysWithStripe
@@ -31,16 +34,19 @@ export function CheckoutScreen({ game, weeks }: { game: Game; weeks: number }) {
       <dl className="card receipt">
         <div><dt>{t.payment.rental(pick(game.name), weeks)}</dt><dd className="strong">{format.money(weeksPrice(game, weeks))}</dd></div>
         <div><dt>{method === "home" ? t.delivery.home : t.delivery.pickupPoint}</dt><dd className="strong">{delivery ? format.money(delivery) : t.free}</dd></div>
-        <div><dt>{t.payment.deposit}</dt><dd className="strong">{format.money(depositOf(game))}</dd></div>
-        <div><dt className="strong">{t.payment.total}</dt><dd className="title-s">{total}</dd></div>
+        <div><dt className="strong">{t.payment.cost}</dt><dd className="title-s">{cost}</dd></div>
       </dl>
-      <p className="note">{t.payment.depositNote}</p>
+      <div className="deposit">
+        <p className="row-between strong"><span>{t.payment.deposit}</span><span>+ {deposit}</span></p>
+        <p>{t.payment.depositNote}</p>
+      </div>
       <TestCard />
       {message}
-      <div className="actions">
+      <div className="actions actions-stack">
         <button type="button" className="button button-primary button-large" disabled={isBusy || !canRent(account, shop, game, "single") || !canDeliver(account.delivery)} onClick={pay}>
-          {t.payment.pay(total)}
+          {t.payment.pay(due)}
         </button>
+        <p className="note">{t.payment.sum(cost, deposit)}</p>
       </div>
     </main>
   );

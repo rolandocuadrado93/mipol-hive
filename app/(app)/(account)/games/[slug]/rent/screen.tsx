@@ -11,7 +11,7 @@ import { WeekPicker } from "@/components/week-picker";
 import { rent, saveDelivery } from "@/data/actions";
 import { useI18n } from "@/i18n/provider";
 import { addDays, canDeliver, canRent } from "@/rules/account";
-import { amountDue, cheaperPlan, depositOf, fitsPlan, MAX_WEEKS, minimumPlan, weeklyPrice } from "@/rules/catalog";
+import { cheaperPlan, depositOf, fitsPlan, MAX_WEEKS, minimumPlan, rentalTotal, weeklyPrice } from "@/rules/catalog";
 import type { Game, RentalType } from "@/rules/types";
 
 export function RentScreen({ game }: { game: Game }) {
@@ -63,7 +63,11 @@ export function RentScreen({ game }: { game: Game }) {
       <DeliveryPicker type={type} delivery={delivery} onChange={setDelivery} />
       {message}
       <div className="actions actions-total">
-        <p><span className="note">{t.payment.total}</span><span className="title-s">{format.money(amountDue(game, type, delivery.method, weeks))}</span></p>
+        <p>
+          <span className="note">{t.payment.cost}</span>
+          <span className="title-s">{format.money(rentalTotal(game, type, delivery.method, weeks))}</span>
+          {type === "single" && <span className="comes-back">{t.rent.plusDeposit(format.money(depositOf(game)))}</span>}
+        </p>
         <button type="button" className="button button-primary" disabled={isBusy || !canRent(account, shop, game, type) || !canDeliver(delivery)} onClick={goOn}>
           {type === "plan" ? t.rent.confirm : t.rent.goToPayment}
         </button>
